@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LC 239 — Sliding Window Maximum</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e6edf3;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    .subtitle { color: #8b949e; margin-bottom: 24px; }
+    .panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { font-size: 1rem; margin-bottom: 12px; color: #58a6ff; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+    input[type="text"] {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      padding: 8px 12px;
+      border-radius: 6px;
+      width: 280px;
+    }
+    input[type="number"] {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      padding: 8px;
+      border-radius: 6px;
+      width: 60px;
+    }
+    button {
+      background: #238636;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.secondary { background: #21262d; border: 1px solid #30363d; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .array-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .cell {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #30363d;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      position: relative;
+    }
+    .cell .idx { font-size: 0.65rem; color: #8b949e; font-weight: 400; }
+    .cell.in-window { border-color: #58a6ff; background: #1c2128; }
+    .cell.current { border-color: #f0883e; background: #2d1f12; }
+    .cell.deque { border-color: #3fb950; background: #122117; }
+    .cell.max { border-color: #f85149; background: #2d1214; }
+    .window-bracket {
+      display: flex;
+      gap: 6px;
+      padding: 8px 0;
+      border-top: 2px solid #58a6ff;
+      margin-top: 4px;
+      min-height: 12px;
+    }
+    .deque-viz { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .deque-box {
+      display: flex;
+      gap: 4px;
+      padding: 8px;
+      background: #0d1117;
+      border-radius: 6px;
+      min-height: 48px;
+      align-items: center;
+    }
+    .deque-item {
+      padding: 6px 10px;
+      background: #122117;
+      border: 1px solid #3fb950;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    .deque-item.front { border-color: #f85149; background: #2d1214; }
+    .arrow { color: #8b949e; font-size: 0.8rem; }
+    .log {
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      background: #0d1117;
+      padding: 12px;
+      border-radius: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .answers { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ans-chip {
+      padding: 6px 12px;
+      background: #21262d;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+    }
+    .ans-chip.filled { background: #122117; border: 1px solid #3fb950; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.8rem; color: #8b949e; margin-top: 8px; }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 12px; height: 12px;
+      border-radius: 2px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .legend .l-window::before { background: #58a6ff; }
+    .legend .l-current::before { background: #f0883e; }
+    .legend .l-deque::before { background: #3fb950; }
+    .legend .l-max::before { background: #f85149; }
+    .steps { font-size: 0.85rem; color: #8b949e; }
+  </style>
+</head>
+<body>
+  <h1>LC 239 — Sliding Window Maximum</h1>
+  <p class="subtitle">Monotonic deque: front = index of max in current window</p>
+
+  <div class="panel">
+    <h2>Input</h2>
+    <div class="controls">
+      <label>nums: <input type="text" id="numsInput" value="1,3,-1,-3,5,3,6,7" /></label>
+      <label>k: <input type="number" id="kInput" value="3" min="1" /></label>
+      <button id="resetBtn">Reset</button>
+      <button id="stepBtn">Next step</button>
+      <button id="autoBtn" class="secondary">Auto play</button>
+    </div>
+    <div class="legend">
+      <span class="l-window">Window [i-k+1 .. i]</span>
+      <span class="l-current">Current i</span>
+      <span class="l-deque">In deque</span>
+      <span class="l-max">Max (deque front)</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Array (step <span id="stepNum">0</span> / <span id="totalSteps">0</span>)</h2>
+    <div class="array-row" id="arrayRow"></div>
+    <p class="steps" id="stepDesc">Click "Next step" to start.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Monotonic deque (indices → values)</h2>
+    <div class="deque-viz">
+      <span class="arrow">front →</span>
+      <div class="deque-box" id="dequeBox"></div>
+      <span class="arrow">← back</span>
+    </div>
+    <p style="margin-top:8px;font-size:0.85rem;color:#8b949e">
+      Back: remove while nums[back] ≤ nums[i]. Front: drop if index ≤ i − k.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>Answer building</h2>
+    <div class="answers" id="answers"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Step log</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <script>
+    let nums = [];
+    let k = 3;
+    let i = -1;
+    let deque = [];
+    let result = [];
+    let steps = [];
+    let stepIndex = 0;
+    let autoTimer = null;
+
+    function parseInput() {
+      nums = document.getElementById("numsInput").value
+        .split(",").map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n));
+      k = parseInt(document.getElementById("kInput").value, 10) || 1;
+      if (k > nums.length) k = nums.length;
+    }
+
+    function buildSteps() {
+      steps = [];
+      const dq = [];
+      const res = [];
+      let log = [];
+
+      for (let idx = 0; idx < nums.length; idx++) {
+        const snap = { i: idx, deque: [...dq], result: [...res], actions: [] };
+
+        while (dq.length && dq[0] <= idx - k) {
+          snap.actions.push(`Pop front index ${dq[0]} (out of window)`);
+          dq.shift();
+        }
+        snap.deque = [...dq];
+
+        while (dq.length && nums[dq[dq.length - 1]] <= nums[idx]) {
+          const removed = dq.pop();
+          snap.actions.push(`Pop back index ${removed} (value ${nums[removed]} ≤ ${nums[idx]})`);
+        }
+        snap.deque = [...dq];
+
+        dq.push(idx);
+        snap.actions.push(`Push index ${idx} (value ${nums[idx]})`);
+        snap.deque = [...dq];
+
+        if (idx >= k - 1) {
+          const maxIdx = dq[0];
+          res.push(nums[maxIdx]);
+          snap.actions.push(`Window complete → max = nums[${maxIdx}] = ${nums[maxIdx]}`);
+        }
+        snap.result = [...res];
+        steps.push(snap);
+      }
+      return steps;
+    }
+
+    function render() {
+      const arrayRow = document.getElementById("arrayRow");
+      arrayRow.innerHTML = "";
+      const cur = stepIndex > 0 ? steps[stepIndex - 1] : null;
+      const curI = cur ? cur.i : -1;
+      const windowStart = curI >= k - 1 ? curI - k + 1 : (curI >= 0 ? 0 : -1);
+      const dequeSet = new Set(cur ? cur.deque : []);
+      const maxIdx = cur && cur.deque.length ? cur.deque[0] : -1;
+
+      nums.forEach((val, idx) => {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        if (cur && idx >= windowStart && idx <= curI && curI >= k - 1) cell.classList.add("in-window");
+        if (idx === curI) cell.classList.add("current");
+        if (dequeSet.has(idx)) cell.classList.add("deque");
+        if (idx === maxIdx && curI >= k - 1) cell.classList.add("max");
+        cell.innerHTML = `<span class="idx">${idx}</span>${val}`;
+        arrayRow.appendChild(cell);
+      });
+
+      const dequeBox = document.getElementById("dequeBox");
+      dequeBox.innerHTML = "";
+      if (cur && cur.deque.length) {
+        cur.deque.forEach((idx, j) => {
+          const item = document.createElement("div");
+          item.className = "deque-item" + (j === 0 ? " front" : "");
+          item.textContent = `[${idx}]=${nums[idx]}`;
+          dequeBox.appendChild(item);
+        });
+      } else {
+        dequeBox.textContent = "(empty)";
+        dequeBox.style.color = "#8b949e";
+      }
+
+      const answers = document.getElementById("answers");
+      answers.innerHTML = "";
+      const res = cur ? cur.result : [];
+      const expectedLen = Math.max(0, nums.length - k + 1);
+      for (let j = 0; j < expectedLen; j++) {
+        const chip = document.createElement("div");
+        chip.className = "ans-chip" + (j < res.length ? " filled" : "");
+        chip.textContent = j < res.length ? res[j] : "?";
+        answers.appendChild(chip);
+      }
+
+      document.getElementById("stepNum").textContent = stepIndex;
+      document.getElementById("totalSteps").textContent = steps.length;
+
+      const desc = document.getElementById("stepDesc");
+      if (stepIndex === 0) {
+        desc.textContent = 'Click "Next step" — process i = 0, 1, 2, ...';
+      } else {
+        const s = steps[stepIndex - 1];
+        desc.textContent = `i = ${s.i}, nums[i] = ${nums[s.i]}. ${s.actions.join(" → ")}`;
+      }
+
+      const logEl = document.getElementById("log");
+      if (stepIndex > 0) {
+        const s = steps[stepIndex - 1];
+        logEl.textContent = (logEl.textContent ? logEl.textContent + "\n" : "") +
+          `Step ${stepIndex}: i=${s.i} | deque=[${s.deque.join(",")}] | result=[${s.result.join(",")}]`;
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    }
+
+    function reset() {
+      parseInput();
+      steps = buildSteps();
+      stepIndex = 0;
+      document.getElementById("log").textContent = "";
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = null;
+      document.getElementById("autoBtn").textContent = "Auto play";
+      render();
+    }
+
+    function nextStep() {
+      if (stepIndex < steps.length) {
+        stepIndex++;
+        render();
+      }
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", reset);
+    document.getElementById("stepBtn").addEventListener("click", nextStep);
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        document.getElementById("autoBtn").textContent = "Auto play";
+        return;
+      }
+      document.getElementById("autoBtn").textContent = "Stop";
+      autoTimer = setInterval(() => {
+        if (stepIndex >= steps.length) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          document.getElementById("autoBtn").textContent = "Auto play";
+          return;
+        }
+        nextStep();
+      }, 900);
+    });
+
+    reset();
+  </script>
+</body>
+</html>

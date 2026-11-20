@@ -1,0 +1,127 @@
+// IMPORT STATEMENTS IF ANY
+import java.util.*;
+
+
+
+
+public class Solution {
+
+
+   // region test data (DO NOT MODIFY)
+   static List<Map<String, Object>> students = new ArrayList<>(Arrays.asList(
+       new HashMap<>() {{ put("id", "S001"); put("name", "Jordan");  put("course", "Intro to Python");  put("score", 88); }},
+       new HashMap<>() {{ put("id", "S002"); put("name", "Taylor");  put("course", "Web Development");  put("score", 76); }},
+       new HashMap<>() {{ put("id", "S004"); put("name", "Alex");    put("course", "Data Science");     put("score", 91); }},
+       new HashMap<>() {{ put("id", "S005"); put("name", "Casey");   put("course", "Web Development");  put("score", 83); }},
+       new HashMap<>() {{ put("id", "S006"); put("name", "Riley");   put("course", "Intro to Python");  put("score", 72); }},
+       new HashMap<>() {{ put("id", "S007"); put("name", "Drew");    put("course", "Data Science");     put("score", 95); }},
+       new HashMap<>() {{ put("id", "S008"); put("name", "Skyler");  put("course", "Web Development");  put("score", 68); }},
+       new HashMap<>() {{ put("id", "S003"); put("name", "Morgan");  put("course", "Intro to Python");  put("score", 95); }},
+       new HashMap<>() {{ put("id", "S009"); put("name", "Quinn");   put("course", "Data Science");     put("score", 87); }},
+       new HashMap<>() {{ put("id", "S010"); put("name", "Avery");   put("course", "Web Development");  put("score", 95); }},
+       new HashMap<>() {{ put("id", "S011"); put("name", "Blake");   put("course", "Intro to Python");  put("score", 95); }}
+   ));
+   // endregion
+
+
+   // Student object format:
+   // {
+   //     "id":     String,  // unique student ID e.g. "S001"
+   //     "name":   String,  // student name
+   //     "course": String,  // course name
+   //     "score":  Integer, // assessment score (0–100)
+   // }
+
+
+
+
+   // TASK 1
+   // Return the students in a given course
+
+
+   // Input format: courseName = "Web Development"
+   // Expected output format: [{ id: String, name: String, course: String, score: Integer }, ...]
+
+
+   public List<Map<String, Object>> getStudents(String courseName) {
+       // REPLACE YOUR CODE BELOW
+
+       List<Map<String, Object>> result = new ArrayList<>();
+       for(Map<String, Object> student: students){
+        String course = (String) student.get("course"); 
+
+        if(courseName.equals(course)){
+            result.add(student);
+        }
+    
+    }
+      return result;
+   }
+
+
+   // TASK 2 -------------------------------------------------------------------------
+   // Return students grouped by the top n distinct scores in a given course. Scores should be ranked from highest to lowest.
+   // Students with the same score should appear together in the same inner list.
+
+
+   // Input format: courseName = "Data Science", n = 2
+   // Expected output format: [["name1", "name2"], ["name3"]] if there is a tie at position 1
+
+
+   public List<List<String>> getTopStudents(String courseName, int n) {
+       // REPLACE YOUR CODE BELOW
+
+       List<List<String>> result = new ArrayList<>();
+       if( n <= 0 ){return result;}
+
+       TreeMap<Integer, List<String>> scoreBucket= new TreeMap<>(Comparator.reverseOrder());
+
+       for(Map<String, Object> s: getStudents(courseName)){
+        Integer score = (Integer) s.get("score");
+        String name = (String) s.get("name");
+        if(score == null) continue;
+
+        scoreBucket.computeIfAbsent(score, k -> new ArrayList<>()).add(name);
+       }
+       for(List<String> group : scoreBucket.values()){
+        if(result.size() == n) break;
+        result.add(group);
+       }
+       return result;
+   }
+
+
+
+
+   // RUN, DO NOT MODIFY -------------------------------------------------------------
+   public static void main(String[] args) {
+       Solution processor = new Solution();
+
+
+       String[] testCases1 = { "Intro to Python", "Web Development", "Data Science" };
+       Object[][] testCases2 = {
+           { "Web Development", 2 },
+           { "Intro to Python", 1 },
+           { "Data Science",    5 },
+       };
+
+
+       // Print names of students in a course
+       for (String course : testCases1) {
+           System.out.println("Students in course, " + course + ": ");
+           List<Map<String, Object>> courseStudents = processor.getStudents(course);
+           for (Map<String, Object> student : courseStudents) {
+               System.out.println(student.get("name"));
+           }
+           System.out.println();
+       }
+
+
+       // Print top student names of a given course
+       for (Object[] tc : testCases2) {
+           String course = (String) tc[0];
+           int n = (int) tc[1];
+           System.out.println("Top " + n + " student(s) in course " + course + ": " + processor.getTopStudents(course, n));
+       }
+   }
+}

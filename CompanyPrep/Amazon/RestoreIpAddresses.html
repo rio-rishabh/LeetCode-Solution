@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LC 93 — Restore IP Addresses</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e6edf3;
+      padding: 24px;
+      line-height: 1.55;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .subtitle { color: #8b949e; margin-bottom: 20px; max-width: 900px; }
+    .panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { font-size: 1rem; margin-bottom: 12px; color: #58a6ff; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input[type="text"] {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      padding: 8px 12px;
+      border-radius: 6px;
+      width: 220px;
+      font-family: ui-monospace, monospace;
+    }
+    button {
+      background: #238636;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button.secondary { background: #21262d; border: 1px solid #30363d; }
+    button.tab {
+      background: #21262d;
+      border: 1px solid #30363d;
+      color: #8b949e;
+    }
+    button.tab.active { background: #1c2128; border-color: #58a6ff; color: #58a6ff; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+    pre.code {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      line-height: 1.45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .code-line { display: block; padding: 1px 6px; border-radius: 3px; white-space: pre; }
+    .code-line.active { background: #2d1f12; border-left: 3px solid #f0883e; }
+    .code-line.dim { color: #6e7681; }
+    .kw { color: #ff7b72; }
+    .fn { color: #d2a8ff; }
+    .str { color: #a5d6ff; }
+    .cm { color: #8b949e; }
+    .num { color: #79c0ff; }
+    .explain {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 14px;
+      min-height: 120px;
+    }
+    .explain h3 { font-size: 0.9rem; color: #f0883e; margin-bottom: 8px; }
+    .explain p { font-size: 0.88rem; color: #c9d1d9; margin-bottom: 8px; }
+    .explain .why { color: #8b949e; font-size: 0.84rem; border-left: 3px solid #30363d; padding-left: 10px; }
+    .string-viz { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 10px 0; }
+    .char {
+      width: 36px; height: 44px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border: 2px solid #30363d;
+      border-radius: 5px;
+      font-weight: 600;
+      font-family: ui-monospace, monospace;
+    }
+    .char .idx { font-size: 0.6rem; color: #8b949e; font-weight: 400; }
+    .char.seg0 { border-color: #58a6ff; background: #1c2128; }
+    .char.seg1 { border-color: #3fb950; background: #122117; }
+    .char.seg2 { border-color: #d2a8ff; background: #1f1229; }
+    .char.seg3 { border-color: #f0883e; background: #2d1f12; }
+    .char.unused { opacity: 0.35; }
+    .char.cut { border-color: #f85149; }
+    .dot-sep { color: #f85149; font-size: 1.2rem; font-weight: bold; padding: 0 2px; }
+    .parts-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .part-chip {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+      border: 1px solid #30363d;
+    }
+    .part-chip.valid { border-color: #3fb950; background: #122117; }
+    .part-chip.invalid { border-color: #f85149; background: #2d1214; }
+    .part-chip.pending { border-color: #484f58; background: #21262d; color: #8b949e; }
+    .meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: #8b949e; margin: 8px 0; }
+    .meta strong { color: #e6edf3; }
+    .results { display: flex; flex-wrap: wrap; gap: 8px; }
+    .result-chip {
+      padding: 6px 10px;
+      background: #122117;
+      border: 1px solid #3fb950;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+    }
+    .log {
+      font-family: ui-monospace, monospace;
+      font-size: 0.76rem;
+      background: #0d1117;
+      padding: 10px;
+      border-radius: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #8b949e;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      margin-left: 6px;
+    }
+    .badge.ok { background: #122117; color: #3fb950; border: 1px solid #3fb950; }
+    .badge.no { background: #2d1214; color: #f85149; border: 1px solid #f85149; }
+    .badge.skip { background: #21262d; color: #8b949e; border: 1px solid #484f58; }
+    .stack {
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      color: #d2a8ff;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>LC 93 — Restore IP Addresses</h1>
+  <p class="subtitle">
+    Step through <strong>Brute Force</strong> (try every segment-length combo) and
+    <strong>Backtracking</strong> (DFS with early pruning). Each step highlights the active code line and explains <em>what</em> and <em>why</em>.
+  </p>
+
+  <div class="panel">
+    <h2>Controls</h2>
+    <div class="controls">
+      <label>Input string: <input type="text" id="inputStr" value="25525511135" /></label>
+      <button id="resetBtn">Reset</button>
+      <button id="stepBtn">Next step</button>
+      <button id="prevBtn" class="secondary">Prev step</button>
+      <button id="autoBtn" class="secondary">Auto play</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-mode="brute">Approach 1 — Brute Force</button>
+      <button class="tab" data-mode="backtrack">Approach 2 — Backtracking (Optimal)</button>
+    </div>
+    <div class="meta">
+      Step <strong id="stepNum">0</strong> / <strong id="totalSteps">0</strong>
+      &nbsp;|&nbsp; Mode: <strong id="modeLabel">Brute Force</strong>
+      &nbsp;|&nbsp; Valid IPs found: <strong id="foundCount">0</strong>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>Code <span id="approachTitle">(Brute Force)</span></h2>
+      <pre class="code" id="codeBlock"></pre>
+    </div>
+    <div class="panel">
+      <h2>What is happening now?</h2>
+      <div class="explain" id="explainBox">
+        <h3>Ready</h3>
+        <p>Pick an approach tab, then click <strong>Next step</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>String &amp; segments</h2>
+    <div class="string-viz" id="stringViz"></div>
+    <div class="parts-row" id="partsRow"></div>
+    <div class="stack" id="stackInfo"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Valid IP addresses found</h2>
+    <div class="results" id="results"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Step log</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <script>
+    // ─── validation (matches Java solution) ───
+    function validateSegment(seg) {
+      if (seg.length === 0) return { ok: false, reason: "empty segment" };
+      if (seg.length > 3) return { ok: false, reason: "more than 3 digits (max octet is 255)" };
+      if (seg.length > 1 && seg[0] === "0") return { ok: false, reason: "leading zero — only \"0\" alone is allowed" };
+      const val = parseInt(seg, 10);
+      if (val > 255) return { ok: false, reason: val + " > 255" };
+      return { ok: true, reason: "value " + val + " is in [0, 255] with no leading zero" };
+    }
+
+    function joinIp(parts) {
+      return parts.join(".");
+    }
+
+    // ─── BRUTE FORCE: try all (l1,l2,l3,l4) each 1..3, sum = n ───
+    function buildBruteSteps(s) {
+      const steps = [];
+      const results = [];
+      const n = s.length;
+
+      steps.push({
+        line: 1,
+        title: "Start brute force",
+        text: "We try every way to split \"" + s + "\" (length " + n + ") into 4 parts where each part has length 1, 2, or 3.",
+        why: "Each IP octet has at most 3 digits (255). So we loop l1,l2,l3 from 1..3 and compute l4 = n - l1 - l2 - l3.",
+        parts: [],
+        segments: null,
+        l1: null, l2: null, l3: null, l4: null,
+        result: [...results],
+        stack: "main()"
+      });
+
+      if (n < 4 || n > 12) {
+        steps.push({
+          line: 3,
+          title: "Early exit — invalid length",
+          text: "String length " + n + " is outside [4, 12]. No valid IP can exist.",
+          why: "Shortest IP: \"0.0.0.0\" (4 chars). Longest: \"255.255.255.255\" (12 chars).",
+          parts: [],
+          segments: null,
+          result: [],
+          stack: "main() → return []"
+        });
+        return steps;
+      }
+
+      steps.push({
+        line: 2,
+        title: "Length check passed",
+        text: "Length " + n + " is between 4 and 12. Proceed to try all segment-length combinations.",
+        why: "This is a quick filter before the nested loops.",
+        parts: [],
+        segments: null,
+        result: [...results],
+        stack: "main()"
+      });
+
+      for (let l1 = 1; l1 <= 3; l1++) {
+        for (let l2 = 1; l2 <= 3; l2++) {
+          for (let l3 = 1; l3 <= 3; l3++) {
+            const l4 = n - l1 - l2 - l3;
+
+            steps.push({
+              line: 6,
+              title: "Try lengths l1=" + l1 + ", l2=" + l2 + ", l3=" + l3,
+              text: "Computed l4 = " + n + " - " + l1 + " - " + l2 + " - " + l3 + " = " + l4 + ".",
+              why: "Each octet must be 1–3 digits. If l4 is not in [1,3], this split is impossible.",
+              parts: [],
+              segments: null,
+              l1, l2, l3, l4,
+              result: [...results],
+              stack: "for l1=" + l1 + ", l2=" + l2 + ", l3=" + l3
+            });
+
+            if (l4 < 1 || l4 > 3) {
+              steps.push({
+                line: 7,
+                title: "Skip — l4 out of range",
+                text: "l4 = " + l4 + " is not between 1 and 3. Skip this combination.",
+                why: "Example: if l4=0, the 4th octet would be empty. If l4=4, one octet would have 4 digits — invalid.",
+                parts: [],
+                segments: null,
+                l1, l2, l3, l4,
+                skip: true,
+                result: [...results],
+                stack: "continue"
+              });
+              continue;
+            }
+
+            const start1 = 0;
+            const start2 = l1;
+            const start3 = l1 + l2;
+            const start4 = l1 + l2 + l3;
+            const p1 = s.substring(start1, start2);
+            const p2 = s.substring(start2, start3);
+            const p3 = s.substring(start3, start4);
+            const p4 = s.substring(start4, n);
+            const segments = [
+              { seg: p1, start: start1, end: start2 - 1, idx: 0 },
+              { seg: p2, start: start2, end: start3 - 1, idx: 1 },
+              { seg: p3, start: start3, end: start4 - 1, idx: 2 },
+              { seg: p4, start: start4, end: n - 1, idx: 3 }
+            ];
+
+            steps.push({
+              line: 8,
+              title: "Extract 4 segments",
+              text: "Split: [\"" + p1 + "\", \"" + p2 + "\", \"" + p3 + "\", \"" + p4 + "\"] → candidate \"" + joinIp([p1,p2,p3,p4]) + "\"",
+              why: "Indices: [0.." + (start2-1) + "], [" + start2 + ".." + (start3-1) + "], [" + start3 + ".." + (start4-1) + "], [" + start4 + ".." + (n-1) + "]",
+              parts: [p1, p2, p3, p4],
+              segments,
+              l1, l2, l3, l4,
+              result: [...results],
+              stack: "validate 4 parts"
+            });
+
+            let allValid = true;
+            for (let i = 0; i < 4; i++) {
+              const v = validateSegment(segments[i].seg);
+              steps.push({
+                line: 10,
+                title: "Validate octet " + (i + 1) + ": \"" + segments[i].seg + "\"",
+                text: v.ok
+                  ? "Octet " + (i + 1) + " \"" + segments[i].seg + "\" is VALID — " + v.reason
+                  : "Octet " + (i + 1) + " \"" + segments[i].seg + "\" is INVALID — " + v.reason,
+                why: v.ok
+                  ? "This octet passes both rules: no bad leading zero, value ≤ 255."
+                  : "One bad octet rejects the entire candidate IP.",
+                parts: [p1, p2, p3, p4],
+                segments,
+                validFlags: segments.map((_, j) => j < i ? validateSegment(segments[j].seg).ok : j === i ? v.ok : null),
+                l1, l2, l3, l4,
+                result: [...results],
+                stack: "check part " + (i + 1) + "/4"
+              });
+              if (!v.ok) { allValid = false; break; }
+            }
+
+            if (allValid) {
+              const ip = joinIp([p1, p2, p3, p4]);
+              if (!results.includes(ip)) results.push(ip);
+              steps.push({
+                line: 12,
+                title: "Accept valid IP",
+                text: "All 4 octets valid → add \"" + ip + "\" to result.",
+                why: "Brute force does not stop early — it checks every length combo, but only keeps valid ones.",
+                parts: [p1, p2, p3, p4],
+                segments,
+                accepted: true,
+                l1, l2, l3, l4,
+                result: [...results],
+                stack: "result.add(\"" + ip + "\")"
+              });
+            } else {
+              steps.push({
+                line: 11,
+                title: "Reject candidate",
+                text: "At least one octet failed validation. Discard \"" + joinIp([p1,p2,p3,p4]) + "\".",
+                why: "Invalid IPs are thrown away; loop continues to next (l1,l2,l3) combo.",
+                parts: [p1, p2, p3, p4],
+                segments,
+                rejected: true,
+                l1, l2, l3, l4,
+                result: [...results],
+                stack: "continue outer loops"
+              });
+            }
+          }
+        }
+      }
+
+      steps.push({
+        line: 14,
+        title: "Done — brute force complete",
+        text: "Tried all length combinations. Found " + results.length + " valid IP(s): " + (results.length ? results.join(", ") : "(none)"),
+        why: "Brute force is O(1) — at most 3×3×3 = 27 combos per string length, each with 4 validations.",
+        parts: [],
+        segments: null,
+        result: [...results],
+        stack: "return result"
+      });
+
+      return steps;
+    }
+
+    // ─── BACKTRACKING ───
+    function buildBacktrackSteps(s) {
+      const steps = [];
+      const results = [];
+      const n = s.length;
+
+      steps.push({
+        line: 1,
+        title: "Start backtracking",
+        text: "Build IP addresses by choosing 1–3 chars at a time for each octet. Prune invalid branches early.",
+        why: "Same valid octet rules, but we stop exploring as soon as a partial choice is impossible.",
+        parts: [],
+        start: 0,
+        segments: null,
+        result: [...results],
+        stack: "restoreIpAddresses(\"" + s + "\")"
+      });
+
+      if (n < 4 || n > 12) {
+        steps.push({
+          line: 3,
+          title: "Early exit — invalid length",
+          text: "Length " + n + " ∉ [4,12]. Return empty list.",
+          why: "Same filter as brute force.",
+          parts: [],
+          start: 0,
+          result: [],
+          stack: "return []"
+        });
+        return steps;
+      }
+
+      function remainingCanFit(remaining, slotsLeft) {
+        return remaining >= slotsLeft && remaining <= slotsLeft * 3;
+      }
+
+      function dfs(start, parts, depth) {
+        const stackPrefix = "backtrack(start=" + start + ", parts=[" + parts.join(",") + "])";
+
+        steps.push({
+          line: 5,
+          title: "Enter backtrack",
+          text: "start=" + start + " (next char index), parts=[" + (parts.length ? parts.map(p => '"' + p + '"').join(", ") : "empty") + "] (" + parts.length + "/4 octets).",
+          why: "start points to where the next octet begins. We need exactly 4 octets using ALL " + n + " digits.",
+          parts: [...parts],
+          start,
+          segments: buildSegmentsFromParts(s, parts, start),
+          result: [...results],
+          stack: stackPrefix
+        });
+
+        if (parts.length === 4) {
+          if (start === n) {
+            const ip = joinIp(parts);
+            if (!results.includes(ip)) results.push(ip);
+            steps.push({
+              line: 6,
+              title: "Base case — success",
+              text: "4 octets built AND start reached end of string → valid IP \"" + ip + "\".",
+              why: "Must use entire string with no leftover digits. Add to result.",
+              parts: [...parts],
+              start,
+              segments: buildSegmentsFromParts(s, parts, n),
+              accepted: true,
+              result: [...results],
+              stack: stackPrefix + " → result.add"
+            });
+          } else {
+            steps.push({
+              line: 7,
+              title: "Base case — leftover digits",
+              text: "4 octets built but " + (n - start) + " digit(s) remain unused. Invalid — return.",
+              why: "Every digit must belong to exactly one octet.",
+              parts: [...parts],
+              start,
+              segments: buildSegmentsFromParts(s, parts, start),
+              rejected: true,
+              result: [...results],
+              stack: stackPrefix + " → return"
+            });
+          }
+          return;
+        }
+
+        const slotsLeft = 4 - parts.length;
+        const remaining = n - start;
+
+        if (!remainingCanFit(remaining, slotsLeft)) {
+          steps.push({
+            line: 8,
+            title: "Prune — remaining digits can't fit",
+            text: remaining + " digit(s) left but only " + slotsLeft + " octet slot(s). Need between " + slotsLeft + " and " + (slotsLeft * 3) + " digits.",
+            why: "Each remaining octet needs 1–3 digits. If remaining is too few or too many, this branch dies early (brute force would still try).",
+            parts: [...parts],
+            start,
+            segments: buildSegmentsFromParts(s, parts, start),
+            pruned: true,
+            result: [...results],
+            stack: stackPrefix + " → return (prune)"
+          });
+          return;
+        }
+
+        for (let len = 1; len <= 3; len++) {
+          if (start + len > n) {
+            steps.push({
+              line: 10,
+              title: "len=" + len + " — not enough chars left",
+              text: "Need chars [" + start + ".." + (start + len - 1) + "] but string ends at index " + (n - 1) + ".",
+              why: "Can't take more characters than remain.",
+              parts: [...parts],
+              start,
+              len,
+              segments: buildSegmentsFromParts(s, parts, start, len),
+              result: [...results],
+              stack: stackPrefix + " → len=" + len + " break"
+            });
+            break;
+          }
+
+          const seg = s.substring(start, start + len);
+
+          steps.push({
+            line: 11,
+            title: "Try len=" + len + " → segment \"" + seg + "\"",
+            text: "Candidate octet: s[" + start + ".." + (start + len - 1) + "] = \"" + seg + "\"",
+            why: "Try taking 1, then 2, then 3 characters for the next octet.",
+            parts: [...parts],
+            start,
+            len,
+            trySeg: seg,
+            segments: buildSegmentsFromParts(s, parts, start, len),
+            result: [...results],
+            stack: stackPrefix + " → try len=" + len
+          });
+
+          const v = validateSegment(seg);
+          if (!v.ok) {
+            steps.push({
+              line: 12,
+              title: "Invalid — skip len=" + len,
+              text: "\"" + seg + "\" rejected: " + v.reason + ". Try next len.",
+              why: "Backtracking prunes here — brute force would still finish all 4 parts before rejecting.",
+              parts: [...parts],
+              start,
+              len,
+              trySeg: seg,
+              segments: buildSegmentsFromParts(s, parts, start, len),
+              rejected: true,
+              result: [...results],
+              stack: stackPrefix + " → continue (invalid)"
+            });
+            continue;
+          }
+
+          steps.push({
+            line: 13,
+            title: "Valid — choose \"" + seg + "\"",
+            text: "Octet valid (" + v.reason + "). Add to parts and recurse deeper.",
+            why: "Commit to this choice: parts.add(\"" + seg + "\"), then explore from start=" + (start + len) + ".",
+            parts: [...parts, seg],
+            start,
+            len,
+            trySeg: seg,
+            segments: buildSegmentsFromParts(s, parts.concat([seg]), start + len),
+            chosen: true,
+            result: [...results],
+            stack: stackPrefix + " → parts.add → dfs(" + (start + len) + ")"
+          });
+
+          parts.push(seg);
+          dfs(start + len, parts, depth + 1);
+          parts.pop();
+
+          steps.push({
+            line: 15,
+            title: "Backtrack — undo \"" + seg + "\"",
+            text: "Returned from recursion. Remove \"" + seg + "\" from parts and try the next len.",
+            why: "Classic backtracking: undo choice (parts.remove) to explore sibling branches.",
+            parts: [...parts],
+            start,
+            len,
+            trySeg: seg,
+            segments: buildSegmentsFromParts(s, parts, start),
+            backtrack: true,
+            result: [...results],
+            stack: stackPrefix + " → parts.remove(\"" + seg + "\")"
+          });
+        }
+      }
+
+      dfs(0, [], 0);
+
+      steps.push({
+        line: 17,
+        title: "Done — backtracking complete",
+        text: "Explored all branches. Found " + results.length + " valid IP(s): " + (results.length ? results.join(", ") : "(none)"),
+        why: "Pruning skips many combos brute force still evaluates. Same answer, smarter search.",
+        parts: [],
+        start: 0,
+        result: [...results],
+        stack: "return result"
+      });
+
+      return steps;
+    }
+
+    function buildSegmentsFromParts(s, parts, start, tryLen) {
+      const segs = [];
+      let pos = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const seg = parts[i];
+        segs.push({ seg, start: pos, end: pos + seg.length - 1, idx: i });
+        pos += seg.length;
+      }
+      if (tryLen !== undefined && start + tryLen <= s.length) {
+        const trySeg = s.substring(start, start + tryLen);
+        segs.push({ seg: trySeg, start, end: start + tryLen - 1, idx: parts.length, trying: true });
+      }
+      return segs.length ? segs : null;
+    }
+
+    // ─── CODE DISPLAY ───
+    const BRUTE_CODE = [
+      { n: 1, t: '<span class="kw">public</span> <span class="fn">List</span>&lt;<span class="fn">String</span>&gt; <span class="fn">restoreIpBruteForce</span>(<span class="fn">String</span> s) {' },
+      { n: 2, t: '    <span class="fn">List</span>&lt;<span class="fn">String</span>&gt; result = <span class="kw">new</span> <span class="fn">ArrayList</span>&lt;&gt;();' },
+      { n: 3, t: '    <span class="kw">if</span> (s.length() &lt; <span class="num">4</span> || s.length() &gt; <span class="num">12</span>) <span class="kw">return</span> result;' },
+      { n: 4, t: '    <span class="kw">int</span> n = s.length();' },
+      { n: 5, t: '    <span class="kw">for</span> (<span class="kw">int</span> l1 = <span class="num">1</span>; l1 &lt;= <span class="num">3</span>; l1++)' },
+      { n: 6, t: '      <span class="kw">for</span> (<span class="kw">int</span> l2 = <span class="num">1</span>; l2 &lt;= <span class="num">3</span>; l2++)' },
+      { n: 7, t: '        <span class="kw">for</span> (<span class="kw">int</span> l3 = <span class="num">1</span>; l3 &lt;= <span class="num">3</span>; l3++) {' },
+      { n: 8, t: '            <span class="kw">int</span> l4 = n - l1 - l2 - l3;' },
+      { n: 9, t: '            <span class="kw">if</span> (l4 &lt; <span class="num">1</span> || l4 &gt; <span class="num">3</span>) <span class="kw">continue</span>;  <span class="cm">// skip bad lengths</span>' },
+      { n: 10, t: '            <span class="fn">String</span> p1 = s.substring(<span class="num">0</span>, l1);' },
+      { n: 11, t: '            <span class="fn">String</span> p2 = s.substring(l1, l1+l2);' },
+      { n: 12, t: '            <span class="fn">String</span> p3 = s.substring(l1+l2, l1+l2+l3);' },
+      { n: 13, t: '            <span class="fn">String</span> p4 = s.substring(l1+l2+l3, n);' },
+      { n: 14, t: '            <span class="kw">if</span> (<span class="fn">isValid</span>(p1) && <span class="fn">isValid</span>(p2) && <span class="fn">isValid</span>(p3) && <span class="fn">isValid</span>(p4))' },
+      { n: 15, t: '                result.add(p1+<span class="str">"."</span>+p2+<span class="str">"."</span>+p3+<span class="str">"."</span>+p4);' },
+      { n: 16, t: '        }' },
+      { n: 17, t: '    <span class="kw">return</span> result;' },
+      { n: 18, t: '}' },
+      { n: 19, t: '' },
+      { n: 20, t: '<span class="kw">boolean</span> <span class="fn">isValid</span>(<span class="fn">String</span> seg) {' },
+      { n: 21, t: '    <span class="kw">if</span> (seg.length() &gt; <span class="num">1</span> && seg.charAt(<span class="num">0</span>) == <span class="str">\'0\'</span>) <span class="kw">return false</span>;' },
+      { n: 22, t: '    <span class="kw">return</span> <span class="fn">Integer</span>.parseInt(seg) &lt;= <span class="num">255</span>;' },
+      { n: 23, t: '}' }
+    ];
+
+    const BT_CODE = [
+      { n: 1, t: '<span class="kw">public</span> <span class="fn">List</span>&lt;<span class="fn">String</span>&gt; <span class="fn">restoreIpAddresses</span>(<span class="fn">String</span> s) {' },
+      { n: 2, t: '    <span class="fn">List</span>&lt;<span class="fn">String</span>&gt; result = <span class="kw">new</span> <span class="fn">ArrayList</span>&lt;&gt;();' },
+      { n: 3, t: '    <span class="kw">if</span> (s.length() &lt; <span class="num">4</span> || s.length() &gt; <span class="num">12</span>) <span class="kw">return</span> result;' },
+      { n: 4, t: '    <span class="fn">backtrack</span>(s, <span class="num">0</span>, <span class="kw">new</span> <span class="fn">ArrayList</span>&lt;&gt;(), result);' },
+      { n: 5, t: '    <span class="kw">return</span> result;' },
+      { n: 6, t: '}' },
+      { n: 7, t: '' },
+      { n: 8, t: '<span class="kw">void</span> <span class="fn">backtrack</span>(<span class="fn">String</span> s, <span class="kw">int</span> start, <span class="fn">List</span>&lt;<span class="fn">String</span>&gt; parts, <span class="fn">List</span>&lt;<span class="fn">String</span>&gt; result) {' },
+      { n: 9, t: '    <span class="kw">if</span> (parts.size() == <span class="num">4</span>) {' },
+      { n: 10, t: '        <span class="kw">if</span> (start == s.length()) result.add(<span class="fn">String</span>.join(<span class="str">"."</span>, parts));' },
+      { n: 11, t: '        <span class="kw">return</span>;' },
+      { n: 12, t: '    }' },
+      { n: 13, t: '    <span class="cm">// prune: remaining digits must fit in remaining slots</span>' },
+      { n: 14, t: '    <span class="kw">int</span> slotsLeft = <span class="num">4</span> - parts.size();' },
+      { n: 15, t: '    <span class="kw">int</span> remaining = s.length() - start;' },
+      { n: 16, t: '    <span class="kw">if</span> (remaining &lt; slotsLeft || remaining &gt; slotsLeft * <span class="num">3</span>) <span class="kw">return</span>;' },
+      { n: 17, t: '    <span class="kw">for</span> (<span class="kw">int</span> len = <span class="num">1</span>; len &lt;= <span class="num">3</span>; len++) {' },
+      { n: 18, t: '        <span class="kw">if</span> (start + len &gt; s.length()) <span class="kw">break</span>;' },
+      { n: 19, t: '        <span class="fn">String</span> seg = s.substring(start, start + len);' },
+      { n: 20, t: '        <span class="kw">if</span> (!<span class="fn">isValid</span>(seg)) <span class="kw">continue</span>;  <span class="cm">// early prune</span>' },
+      { n: 21, t: '        parts.add(seg);' },
+      { n: 22, t: '        <span class="fn">backtrack</span>(s, start + len, parts, result);' },
+      { n: 23, t: '        parts.remove(parts.size() - <span class="num">1</span>);  <span class="cm">// undo choice</span>' },
+      { n: 24, t: '    }' },
+      { n: 25, t: '}' }
+    ];
+
+    // map step.line to display line for brute (approximate)
+    function mapBruteLine(stepLine) {
+      const map = { 1: 1, 2: 3, 3: 3, 6: 8, 7: 9, 8: 10, 10: 14, 11: 14, 12: 15, 14: 17 };
+      return map[stepLine] || stepLine;
+    }
+    function mapBtLine(stepLine) {
+      const map = { 1: 1, 3: 3, 5: 8, 6: 10, 7: 10, 8: 16, 10: 18, 11: 19, 12: 20, 13: 21, 15: 23, 17: 5 };
+      return map[stepLine] || stepLine;
+    }
+
+    // ─── UI STATE ───
+    let mode = "brute";
+    let steps = [];
+    let stepIndex = 0;
+    let autoTimer = null;
+    let currentS = "";
+
+    function renderCode(activeLine) {
+      const code = mode === "brute" ? BRUTE_CODE : BT_CODE;
+      const mapped = activeLine;
+      document.getElementById("codeBlock").innerHTML = code.map(row => {
+        const cls = row.n === mapped ? "code-line active" : "code-line";
+        return `<span class="${cls}">${row.t}</span>`;
+      }).join("\n");
+    }
+
+    function renderString(s, segments) {
+      const el = document.getElementById("stringViz");
+      el.innerHTML = "";
+      if (!s) return;
+      const segClass = ["seg0", "seg1", "seg2", "seg3"];
+      const charSeg = new Array(s.length).fill(-1);
+      if (segments) {
+        segments.forEach(({ start, end, idx, trying }) => {
+          for (let i = start; i <= end; i++) charSeg[i] = idx;
+        });
+      }
+      for (let i = 0; i < s.length; i++) {
+        if (i > 0 && segments) {
+          const prevSeg = charSeg[i - 1];
+          const curSeg = charSeg[i];
+          if (prevSeg !== curSeg && prevSeg >= 0 && curSeg >= 0) {
+            const dot = document.createElement("span");
+            dot.className = "dot-sep";
+            dot.textContent = ".";
+            el.appendChild(dot);
+          }
+        }
+        const c = document.createElement("div");
+        c.className = "char" + (charSeg[i] >= 0 ? " " + segClass[charSeg[i] % 4] : " unused");
+        c.innerHTML = `<span class="idx">${i}</span>${s[i]}`;
+        el.appendChild(c);
+      }
+    }
+
+    function renderParts(parts, segments, step) {
+      const el = document.getElementById("partsRow");
+      el.innerHTML = "";
+      const labels = ["Octet 1", "Octet 2", "Octet 3", "Octet 4"];
+      for (let i = 0; i < 4; i++) {
+        const chip = document.createElement("div");
+        chip.className = "part-chip pending";
+        if (parts && parts[i] !== undefined) {
+          const v = validateSegment(parts[i]);
+          chip.className = "part-chip " + (v.ok ? "valid" : "invalid");
+          chip.textContent = labels[i] + ": \"" + parts[i] + "\"";
+        } else if (step && step.trySeg && i === (parts ? parts.length : 0)) {
+          const v = validateSegment(step.trySeg);
+          chip.className = "part-chip " + (v.ok ? "valid" : "invalid");
+          chip.textContent = labels[i] + ": trying \"" + step.trySeg + "\"";
+        } else {
+          chip.textContent = labels[i] + ": ?";
+        }
+        el.appendChild(chip);
+      }
+      if (step && step.l1 != null) {
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.style.width = "100%";
+        meta.innerHTML = "Lengths tried: l1=<strong>" + step.l1 + "</strong> l2=<strong>" + step.l2 + "</strong> l3=<strong>" + step.l3 + "</strong> l4=<strong>" + step.l4 + "</strong>";
+        el.appendChild(meta);
+      }
+    }
+
+    function renderStep() {
+      const step = stepIndex > 0 ? steps[stepIndex - 1] : null;
+      document.getElementById("stepNum").textContent = stepIndex;
+      document.getElementById("totalSteps").textContent = steps.length;
+      document.getElementById("modeLabel").textContent = mode === "brute" ? "Brute Force" : "Backtracking";
+      document.getElementById("approachTitle").textContent = mode === "brute" ? "(Brute Force)" : "(Backtracking)";
+
+      if (!step) {
+        document.getElementById("explainBox").innerHTML = "<h3>Ready</h3><p>Click <strong>Next step</strong> to begin.</p>";
+        renderCode(-1);
+        renderString(currentS, null);
+        renderParts([], null, null);
+        document.getElementById("stackInfo").textContent = "";
+        document.getElementById("results").innerHTML = "";
+        document.getElementById("foundCount").textContent = "0";
+        return;
+      }
+
+      const activeLine = mode === "brute" ? mapBruteLine(step.line) : mapBtLine(step.line);
+      renderCode(activeLine);
+
+      let badge = "";
+      if (step.accepted) badge = '<span class="badge ok">ACCEPTED</span>';
+      else if (step.rejected) badge = '<span class="badge no">REJECTED</span>';
+      else if (step.skip) badge = '<span class="badge skip">SKIPPED</span>';
+      else if (step.pruned) badge = '<span class="badge skip">PRUNED</span>';
+      else if (step.backtrack) badge = '<span class="badge skip">BACKTRACK</span>';
+      else if (step.chosen) badge = '<span class="badge ok">CHOSEN</span>';
+
+      document.getElementById("explainBox").innerHTML =
+        "<h3>" + step.title + badge + "</h3>" +
+        "<p>" + step.text + "</p>" +
+        "<div class=\"why\"><strong>Why:</strong> " + step.why + "</div>";
+
+      renderString(currentS, step.segments);
+      renderParts(step.parts || [], step.segments, step);
+      document.getElementById("stackInfo").textContent = step.stack ? "Call stack: " + step.stack : "";
+
+      const resEl = document.getElementById("results");
+      resEl.innerHTML = "";
+      (step.result || []).forEach(ip => {
+        const c = document.createElement("div");
+        c.className = "result-chip";
+        c.textContent = ip;
+        resEl.appendChild(c);
+      });
+      document.getElementById("foundCount").textContent = (step.result || []).length;
+
+      if (stepIndex > 0) {
+        const logEl = document.getElementById("log");
+        const line = "Step " + stepIndex + ": [" + (mode === "brute" ? "BF" : "BT") + "] " + step.title;
+        if (stepIndex === 1 || !logEl.textContent.includes("Step " + stepIndex + ":")) {
+          logEl.textContent = (logEl.textContent ? logEl.textContent + "\n" : "") + line;
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+      }
+    }
+
+    function rebuildSteps() {
+      currentS = document.getElementById("inputStr").value.replace(/\D/g, "");
+      document.getElementById("inputStr").value = currentS;
+      steps = mode === "brute" ? buildBruteSteps(currentS) : buildBacktrackSteps(currentS);
+      stepIndex = 0;
+      document.getElementById("log").textContent = "";
+    }
+
+    function reset() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; document.getElementById("autoBtn").textContent = "Auto play"; }
+      rebuildSteps();
+      renderStep();
+    }
+
+    function nextStep() {
+      if (stepIndex < steps.length) { stepIndex++; renderStep(); }
+    }
+
+    function prevStep() {
+      if (stepIndex > 0) { stepIndex--; document.getElementById("log").textContent = ""; renderStep(); for (let i = 1; i <= stepIndex; i++) { const s = steps[i-1]; document.getElementById("log").textContent += (i > 1 ? "\n" : "") + "Step " + i + ": [" + (mode === "brute" ? "BF" : "BT") + "] " + s.title; } }
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", reset);
+    document.getElementById("stepBtn").addEventListener("click", nextStep);
+    document.getElementById("prevBtn").addEventListener("click", prevStep);
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      if (autoTimer) {
+        clearInterval(autoTimer); autoTimer = null;
+        document.getElementById("autoBtn").textContent = "Auto play";
+        return;
+      }
+      document.getElementById("autoBtn").textContent = "Stop";
+      autoTimer = setInterval(() => {
+        if (stepIndex >= steps.length) {
+          clearInterval(autoTimer); autoTimer = null;
+          document.getElementById("autoBtn").textContent = "Auto play";
+          return;
+        }
+        nextStep();
+      }, 1200);
+    });
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        reset();
+      });
+    });
+
+    reset();
+  </script>
+</body>
+</html>

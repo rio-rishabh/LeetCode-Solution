@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LC 208 — Implement Trie (Prefix Tree) · Learn</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e6edf3;
+      padding: 24px;
+      line-height: 1.55;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .subtitle { color: #8b949e; margin-bottom: 20px; max-width: 960px; }
+    .panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { font-size: 1rem; margin-bottom: 12px; color: #58a6ff; }
+    p, li { font-size: 0.9rem; color: #c9d1d9; }
+    ul { padding-left: 18px; margin-bottom: 10px; }
+    li { margin-bottom: 6px; }
+    .formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 0.88rem;
+      color: #3fb950;
+      white-space: pre-wrap;
+    }
+    .warn {
+      background: #2d1f12;
+      border: 1px solid #f0883e;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #f0883e;
+      margin: 10px 0;
+    }
+    .ok {
+      background: #122117;
+      border: 1px solid #3fb950;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #3fb950;
+      margin: 10px 0;
+    }
+    .bad {
+      background: #2d1214;
+      border: 1px solid #f85149;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #f85149;
+      margin: 10px 0;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    input[type="text"] {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      padding: 8px 12px;
+      border-radius: 6px;
+      width: 160px;
+      font-family: ui-monospace, monospace;
+    }
+    button {
+      background: #238636;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button.secondary { background: #21262d; border: 1px solid #30363d; color: #e6edf3; }
+    .layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+    @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+    .chip {
+      display: inline-block;
+      background: #21262d;
+      border: 1px solid #30363d;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      margin: 2px;
+    }
+    .chip.green { border-color: #3fb950; color: #3fb950; }
+    .chip.orange { border-color: #f0883e; color: #f0883e; }
+    .chip.blue { border-color: #58a6ff; color: #58a6ff; }
+    .explain {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 14px;
+      min-height: 120px;
+    }
+    .explain h3 { font-size: 0.95rem; color: #f0883e; margin: 0 0 8px; }
+    .explain .why {
+      color: #8b949e;
+      font-size: 0.84rem;
+      border-left: 3px solid #30363d;
+      padding-left: 10px;
+      margin-top: 8px;
+    }
+    .meta { font-size: 0.82rem; color: #8b949e; margin: 8px 0; }
+    .meta strong { color: #e6edf3; }
+    #trieSvg { width: 100%; min-height: 280px; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; }
+    .path-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+    .path-row .arrow { color: #8b949e; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab {
+      background: #21262d;
+      border: 1px solid #30363d;
+      color: #8b949e;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .tab.active { border-color: #58a6ff; color: #58a6ff; background: #1c2128; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+    .card { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 12px; }
+    .card h4 { color: #58a6ff; font-size: 0.88rem; margin-bottom: 8px; }
+    table.compare { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+    table.compare th, table.compare td { border: 1px solid #30363d; padding: 8px 10px; text-align: left; }
+    table.compare th { color: #8b949e; background: #0d1117; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 0.8rem; color: #8b949e; }
+    .log {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      color: #8b949e;
+      max-height: 120px;
+      overflow-y: auto;
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>LC 208 — Implement Trie (Prefix Tree)</h1>
+  <p class="subtitle">
+    Step through insert, search, and startsWith. Green nodes = <code>isEndOfWord</code>.
+    Orange highlight = current position on the path.
+  </p>
+
+  <div class="panel">
+    <h2>1. Core idea (30 seconds)</h2>
+    <div class="formula">Each word = path from root, one letter per edge.
+Shared prefixes share nodes.
+
+search(word)     → path exists AND isEnd at last node
+startsWith(pre)  → path exists (ignore isEnd)</div>
+    <div class="grid2">
+      <div class="card">
+        <h4>TrieNode</h4>
+        <p><code>children[26]</code> + <code>isEndOfWord</code></p>
+      </div>
+      <div class="card">
+        <h4>Index trick</h4>
+        <p><code>children[c - 'a']</code> maps a→0 … z→25</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>2. Interactive playground</h2>
+
+    <div class="tabs">
+      <button class="tab active" data-mode="insert">insert</button>
+      <button class="tab" data-mode="search">search</button>
+      <button class="tab" data-mode="startsWith">startsWith</button>
+    </div>
+
+    <div class="controls">
+      <input id="wordInput" type="text" placeholder="word" value="apple" maxlength="12" />
+      <button id="btnRun">Run (apply to Trie)</button>
+      <button id="btnStep" class="secondary">Next step</button>
+      <button id="btnResetAnim" class="secondary">Reset animation</button>
+      <button id="btnClear" class="secondary">Clear Trie</button>
+      <button id="btnDemo" class="secondary">Load demo</button>
+    </div>
+
+    <p class="meta">Words in Trie: <span id="wordList"><span class="chip">none</span></span></p>
+
+    <div class="layout">
+      <div>
+        <div class="path-row" id="pathRow"><span class="chip">path: root</span></div>
+        <svg id="trieSvg" viewBox="0 0 700 320"></svg>
+        <div class="legend">
+          <span><span class="chip">R</span> root</span>
+          <span><span class="chip green">●</span> isEnd</span>
+          <span><span class="chip orange">●</span> current</span>
+        </div>
+      </div>
+      <div>
+        <div class="meta">Step <strong id="stepNum">0</strong> / <strong id="stepTotal">0</strong> · Mode: <strong id="modeLabel">insert</strong></div>
+        <div class="explain" id="explain">
+          <h3>Ready</h3>
+          <p>Click <strong>Load demo</strong> or type a word and hit <strong>Run</strong> or <strong>Next step</strong>.</p>
+          <div class="why">Run = apply immediately. Next step = animate without changing Trie until the last insert step.</div>
+        </div>
+        <div id="resultBox" style="display:none;"></div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3. search vs startsWith (after only insert("apple"))</h2>
+    <table class="compare">
+      <thead><tr><th>Query</th><th>search</th><th>startsWith</th></tr></thead>
+      <tbody>
+        <tr><td><code>"apple"</code></td><td class="chip green">true</td><td class="chip green">true</td></tr>
+        <tr><td><code>"app"</code></td><td class="chip">false</td><td class="chip green">true</td></tr>
+        <tr><td><code>"apex"</code></td><td class="chip">false</td><td class="chip">false</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    // ─── Trie (live state) ───
+    function makeNode() {
+      return { children: {}, isEnd: false };
+    }
+
+    function cloneTrie(node) {
+      if (!node) return null;
+      const copy = { children: {}, isEnd: node.isEnd };
+      for (const ch of Object.keys(node.children)) {
+        copy.children[ch] = cloneTrie(node.children[ch]);
+      }
+      return copy;
+    }
+
+    let trie = makeNode();
+    let insertedWords = [];
+
+    function trieInsert(root, word) {
+      let node = root;
+      for (const c of word) {
+        if (!node.children[c]) node.children[c] = makeNode();
+        node = node.children[c];
+      }
+      node.isEnd = true;
+    }
+
+    function trieSearch(root, word) {
+      let node = root;
+      for (const c of word) {
+        if (!node.children[c]) return false;
+        node = node.children[c];
+      }
+      return node.isEnd;
+    }
+
+    function trieStartsWith(root, prefix) {
+      let node = root;
+      for (const c of prefix) {
+        if (!node.children[c]) return false;
+        node = node.children[c];
+      }
+      return true;
+    }
+
+    // ─── Build animation snapshots (no broken closures) ───
+    function buildInsertSnapshots(word) {
+      const temp = cloneTrie(trie);
+      const snaps = [];
+      let node = temp;
+      const path = [];
+
+      snaps.push({
+        title: `insert("${word}") — start`,
+        body: "Begin at root. Walk one character at a time.",
+        why: "Root has no letter — it's the empty prefix.",
+        path: [...path],
+        trie: cloneTrie(temp),
+        currentChar: null
+      });
+
+      for (let i = 0; i < word.length; i++) {
+        const c = word[i];
+        const missing = !node.children[c];
+        if (missing) node.children[c] = makeNode();
+        node = node.children[c];
+        path.push(c);
+        snaps.push({
+          title: `Letter '${c}' (${i + 1}/${word.length})`,
+          body: missing
+            ? `Created new node for '${c}' and moved down.`
+            : `Node for '${c}' already exists — shared prefix, just move down.`,
+          why: missing ? "Trie grows here." : "Saving space by reusing nodes.",
+          path: [...path],
+          trie: cloneTrie(temp),
+          currentChar: c
+        });
+      }
+
+      node.isEnd = true;
+      snaps.push({
+        title: "Mark isEndOfWord = true",
+        body: `Set flag on final node. Now search("${word}") returns true.`,
+        why: 'Without isEnd, search("app") could be false even when "apple" exists.',
+        path: [...path],
+        trie: cloneTrie(temp),
+        currentChar: path[path.length - 1],
+        done: true,
+        resultText: `inserted "${word}"`,
+        resultOk: true,
+        finalTrie: cloneTrie(temp)
+      });
+      return snaps;
+    }
+
+    function buildQuerySnapshots(word, isSearch) {
+      const temp = cloneTrie(trie);
+      const op = isSearch ? "search" : "startsWith";
+      let node = temp;
+      const path = [];
+      const snaps = [];
+
+      snaps.push({
+        title: `${op}("${word}") — start`,
+        body: isSearch ? "Walk path, then check isEnd." : "Walk path only — ignore isEnd.",
+        why: isSearch ? "search needs a full stored word." : "Prefix only needs the path to exist.",
+        path: [...path],
+        trie: cloneTrie(temp),
+        currentChar: null
+      });
+
+      for (let i = 0; i < word.length; i++) {
+        const c = word[i];
+        if (!node.children[c]) {
+          snaps.push({
+            title: `Missing '${c}' — fail`,
+            body: `No child for '${c}'. ${op} returns false.`,
+            why: "Path broken — word/prefix not in Trie.",
+            path: [...path],
+            trie: cloneTrie(temp),
+            currentChar: c,
+            done: true,
+            resultText: `${op}("${word}") = false`,
+            resultOk: false
+          });
+          return snaps;
+        }
+        node = node.children[c];
+        path.push(c);
+        snaps.push({
+          title: `Follow '${c}'`,
+          body: `Moved to node after '${c}'.`,
+          why: "Keep walking while edges exist.",
+          path: [...path],
+          trie: cloneTrie(temp),
+          currentChar: c
+        });
+      }
+
+      if (isSearch) {
+        const ok = node.isEnd;
+        snaps.push({
+          title: "Check isEndOfWord",
+          body: `At end of "${word}". isEnd = ${ok}.`,
+          why: 'Why search("app") is false after only insert("apple").',
+          path: [...path],
+          trie: cloneTrie(temp),
+          currentChar: path[path.length - 1],
+          done: true,
+          resultText: `search("${word}") = ${ok}`,
+          resultOk: ok
+        });
+      } else {
+        snaps.push({
+          title: "Prefix found",
+          body: `Full prefix "${word}" exists in the Trie.`,
+          why: "No isEnd check needed.",
+          path: [...path],
+          trie: cloneTrie(temp),
+          currentChar: path[path.length - 1],
+          done: true,
+          resultText: `startsWith("${word}") = true`,
+          resultOk: true
+        });
+      }
+      return snaps;
+    }
+
+    // ─── Tree layout + draw ───
+    function layoutAndDraw(trieRoot, path, currentChar) {
+      const svg = document.getElementById("trieSvg");
+      const positions = {};
+      const edges = [];
+
+      function countLeaves(n) {
+        const keys = Object.keys(n.children).sort();
+        if (!keys.length) return 1;
+        return keys.reduce((s, k) => s + countLeaves(n.children[k]), 0);
+      }
+
+      function place(n, depth, left, right, parentKey) {
+        const x = (left + right) / 2;
+        const y = 40 + depth * 65;
+        const id = depth + "-" + Math.round(x);
+        positions[id] = { x, y, node: n, key: parentKey };
+        n._lid = id;
+
+        const keys = Object.keys(n.children).sort();
+        if (!keys.length) return;
+
+        const total = countLeaves(n);
+        let cursor = left;
+        keys.forEach(k => {
+          const child = n.children[k];
+          const w = countLeaves(child);
+          const span = (right - left) * (w / total);
+          edges.push({ from: id, to: null, label: k, child });
+          place(child, depth + 1, cursor, cursor + span, k);
+          cursor += span;
+        });
+      }
+
+      // Root marker
+      const rootId = "root";
+      positions[rootId] = { x: 350, y: 40, node: trieRoot, key: "R" };
+      trieRoot._lid = rootId;
+
+      const keys = Object.keys(trieRoot.children).sort();
+      if (keys.length) {
+        const total = countLeaves(trieRoot);
+        let cursor = 40;
+        const width = 620;
+        keys.forEach(k => {
+          const child = trieRoot.children[k];
+          const w = countLeaves(child);
+          const span = width * (w / total);
+          edges.push({ from: rootId, to: null, label: k, child });
+          place(child, 1, cursor, cursor + span, k);
+          cursor += span;
+        });
+      }
+
+      // Fix edge targets after place assigned _lid
+      const edgeList = [];
+      function collectEdges(n, fromId) {
+        Object.keys(n.children).sort().forEach(k => {
+          const ch = n.children[k];
+          edgeList.push({ from: fromId, to: ch._lid, label: k });
+          collectEdges(ch, ch._lid);
+        });
+      }
+      collectEdges(trieRoot, rootId);
+
+      const pathSet = new Set(["root"]);
+      let walk = trieRoot;
+      for (const c of path) {
+        if (!walk.children[c]) break;
+        walk = walk.children[c];
+        if (walk._lid) pathSet.add(walk._lid);
+      }
+      const currentId = walk && walk._lid ? walk._lid : (path.length ? null : "root");
+
+      let html = "";
+      edgeList.forEach(e => {
+        const a = positions[e.from];
+        const b = positions[e.to];
+        if (!a || !b) return;
+        const onPath = pathSet.has(e.from) && pathSet.has(e.to);
+        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${onPath ? "#58a6ff" : "#30363d"}" stroke-width="${onPath ? 2.5 : 1.5}" />`;
+        html += `<text x="${(a.x + b.x) / 2 + 6}" y="${(a.y + b.y) / 2 - 4}" fill="#8b949e" font-size="11" font-family="monospace">${e.label}</text>`;
+      });
+
+      Object.entries(positions).forEach(([id, { x, y, node, key }]) => {
+        const isCur = id === currentId;
+        const onPath = pathSet.has(id);
+        let fill = "#161b22";
+        let stroke = "#58a6ff";
+        if (node.isEnd) { fill = "#122117"; stroke = "#3fb950"; }
+        if (onPath) { fill = "#1c2128"; }
+        if (isCur) { fill = "#2d1f12"; stroke = "#f0883e"; }
+        html += `<circle cx="${x}" cy="${y}" r="14" fill="${fill}" stroke="${stroke}" stroke-width="2" />`;
+        if (node.isEnd) html += `<circle cx="${x + 9}" cy="${y - 9}" r="3.5" fill="#3fb950" />`;
+        if (key === "R") html += `<text x="${x}" y="${y + 4}" text-anchor="middle" fill="#e6edf3" font-size="10" font-weight="600">R</text>`;
+      });
+
+      svg.innerHTML = html;
+
+      const pathRow = document.getElementById("pathRow");
+      pathRow.innerHTML = '<span class="chip">root</span>';
+      path.forEach(c => {
+        pathRow.innerHTML += `<span class="arrow">→</span><span class="chip orange">${c}</span>`;
+      });
+    }
+
+    // ─── UI state ───
+    let mode = "insert";
+    let snapshots = [];
+    let stepIndex = 0;
+
+    const explain = document.getElementById("explain");
+    const resultBox = document.getElementById("resultBox");
+    const logEl = document.getElementById("log");
+
+    function normalize(s) {
+      return (s || "").toLowerCase().replace(/[^a-z]/g, "");
+    }
+
+    function setExplain(snap) {
+      explain.innerHTML = `<h3>${snap.title}</h3><p>${snap.body}</p><div class="why">${snap.why || ""}</div>`;
+    }
+
+    function showResult(text, ok) {
+      resultBox.style.display = "block";
+      resultBox.className = ok ? "ok" : "bad";
+      resultBox.textContent = text;
+    }
+
+    function hideResult() {
+      resultBox.style.display = "none";
+    }
+
+    function refreshWords() {
+      document.getElementById("wordList").innerHTML = insertedWords.length
+        ? insertedWords.map(w => `<span class="chip green">${w}</span>`).join(" ")
+        : '<span class="chip">none</span>';
+    }
+
+    function syncStepUI() {
+      document.getElementById("stepNum").textContent = String(stepIndex);
+      document.getElementById("stepTotal").textContent = String(snapshots.length);
+    }
+
+    function renderSnapshot(idx) {
+      if (!snapshots.length) {
+        layoutAndDraw(trie, [], null);
+        return;
+      }
+      const i = Math.max(0, Math.min(idx, snapshots.length - 1));
+      const snap = snapshots[i];
+      setExplain(snap);
+      layoutAndDraw(snap.trie, snap.path, snap.currentChar);
+      if (snap.resultText) showResult(snap.resultText, snap.resultOk);
+      else hideResult();
+      syncStepUI();
+    }
+
+    function prepareSnapshots() {
+      const word = normalize(document.getElementById("wordInput").value);
+      if (!word) {
+        setExplain({ title: "Enter a word", body: "Lowercase a–z only.", why: "" });
+        return false;
+      }
+      hideResult();
+      if (mode === "insert") snapshots = buildInsertSnapshots(word);
+      else if (mode === "search") snapshots = buildQuerySnapshots(word, true);
+      else snapshots = buildQuerySnapshots(word, false);
+      stepIndex = 0;
+      renderSnapshot(0);
+      return true;
+    }
+
+    function applyFinalInsert(snap) {
+      if (snap.finalTrie) {
+        trie = snap.finalTrie;
+        const word = normalize(document.getElementById("wordInput").value);
+        if (word && !insertedWords.includes(word)) insertedWords.push(word);
+        refreshWords();
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        mode = tab.dataset.mode;
+        document.getElementById("modeLabel").textContent = mode;
+        document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
+        snapshots = [];
+        stepIndex = 0;
+        syncStepUI();
+        hideResult();
+        layoutAndDraw(trie, [], null);
+      });
+    });
+
+    document.getElementById("btnRun").addEventListener("click", () => {
+      const word = normalize(document.getElementById("wordInput").value);
+      if (!word) return;
+
+      if (mode === "insert") {
+        trieInsert(trie, word);
+        if (!insertedWords.includes(word)) insertedWords.push(word);
+        logEl.textContent += (logEl.textContent ? "\n" : "") + `insert("${word}")`;
+      } else if (mode === "search") {
+        const ans = trieSearch(trie, word);
+        showResult(`search("${word}") = ${ans}`, ans);
+        logEl.textContent += (logEl.textContent ? "\n" : "") + `search("${word}") → ${ans}`;
+      } else {
+        const ans = trieStartsWith(trie, word);
+        showResult(`startsWith("${word}") = ${ans}`, ans);
+        logEl.textContent += (logEl.textContent ? "\n" : "") + `startsWith("${word}") → ${ans}`;
+      }
+
+      refreshWords();
+      snapshots = [];
+      stepIndex = 0;
+      syncStepUI();
+      layoutAndDraw(trie, [], null);
+      if (mode === "insert") {
+        setExplain({ title: `Inserted "${word}"`, body: "Trie updated. Try search or startsWith.", why: "" });
+        hideResult();
+      }
+      logEl.scrollTop = logEl.scrollHeight;
+    });
+
+    document.getElementById("btnStep").addEventListener("click", () => {
+      if (!snapshots.length) {
+        if (!prepareSnapshots()) return;
+        return;
+      }
+      if (stepIndex < snapshots.length - 1) {
+        stepIndex++;
+        renderSnapshot(stepIndex);
+        const snap = snapshots[stepIndex];
+        if (snap.done && mode === "insert" && snap.finalTrie) {
+          applyFinalInsert(snap);
+          logEl.textContent += (logEl.textContent ? "\n" : "") + snap.resultText;
+        }
+        if (snap.done && mode !== "insert") {
+          logEl.textContent += (logEl.textContent ? "\n" : "") + snap.resultText;
+        }
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    });
+
+    document.getElementById("btnResetAnim").addEventListener("click", () => {
+      snapshots = [];
+      stepIndex = 0;
+      syncStepUI();
+      hideResult();
+      layoutAndDraw(trie, [], null);
+      setExplain({ title: "Animation reset", body: "Trie unchanged. Click Next step to replay.", why: "" });
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      trie = makeNode();
+      insertedWords = [];
+      snapshots = [];
+      stepIndex = 0;
+      refreshWords();
+      syncStepUI();
+      hideResult();
+      logEl.textContent = "";
+      layoutAndDraw(trie, [], null);
+      setExplain({ title: "Trie cleared", body: "Empty root only.", why: "" });
+    });
+
+    document.getElementById("btnDemo").addEventListener("click", () => {
+      trie = makeNode();
+      insertedWords = [];
+      ["app", "apple", "apex"].forEach(w => {
+        trieInsert(trie, w);
+        insertedWords.push(w);
+      });
+      refreshWords();
+      snapshots = [];
+      stepIndex = 0;
+      syncStepUI();
+      hideResult();
+      layoutAndDraw(trie, [], null);
+      logEl.textContent = 'Demo: inserted "app", "apple", "apex"';
+      setExplain({
+        title: "Demo loaded",
+        body: 'Try mode=search with "app" (false) then insert "app" again, or startsWith("ap") (true).',
+        why: "Watch how shared prefixes work between app / apple / apex."
+      });
+    });
+
+    refreshWords();
+    syncStepUI();
+    layoutAndDraw(trie, [], null);
+  </script>
+</body>
+</html>

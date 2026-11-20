@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LC 332 — Reconstruct Itinerary</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e6edf3;
+      padding: 24px;
+      line-height: 1.55;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .subtitle { color: #8b949e; margin-bottom: 20px; max-width: 960px; }
+    .panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { font-size: 1rem; margin-bottom: 12px; color: #58a6ff; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, textarea {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+    }
+    textarea { width: 100%; min-height: 88px; resize: vertical; }
+    button {
+      background: #238636;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button.secondary { background: #21262d; border: 1px solid #30363d; }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+    pre.code {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.72rem;
+      overflow-x: auto;
+      line-height: 1.42;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+    .code-line { display: block; padding: 1px 6px; border-radius: 3px; white-space: pre; }
+    .code-line.active { background: #2d1f12; border-left: 3px solid #f0883e; }
+    .kw { color: #ff7b72; }
+    .fn { color: #d2a8ff; }
+    .str { color: #a5d6ff; }
+    .cm { color: #8b949e; }
+    .num { color: #79c0ff; }
+    .explain {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 14px;
+      min-height: 140px;
+    }
+    .explain h3 { font-size: 0.9rem; color: #f0883e; margin-bottom: 8px; }
+    .explain p { font-size: 0.88rem; color: #c9d1d9; margin-bottom: 8px; }
+    .explain .why { color: #8b949e; font-size: 0.84rem; border-left: 3px solid #30363d; padding-left: 10px; }
+    .explain .formula {
+      font-family: ui-monospace, monospace;
+      background: #161b22;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #3fb950;
+    }
+    .meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: #8b949e; margin: 8px 0; }
+    .meta strong { color: #e6edf3; }
+    .side-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 800px) { .side-panels { grid-template-columns: 1fr; } }
+    .info-box {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.82rem;
+    }
+    .info-box h4 { color: #58a6ff; font-size: 0.82rem; margin-bottom: 6px; }
+    .log {
+      font-family: ui-monospace, monospace;
+      font-size: 0.76rem;
+      background: #0d1117;
+      padding: 10px;
+      border-radius: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #8b949e;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      margin-left: 6px;
+    }
+    .badge.build { background: #1c2128; color: #58a6ff; border: 1px solid #58a6ff; }
+    .badge.dfs { background: #2d1f12; color: #f0883e; border: 1px solid #f0883e; }
+    .badge.poll { background: #1f1229; color: #d2a8ff; border: 1px solid #d2a8ff; }
+    .badge.add { background: #122117; color: #3fb950; border: 1px solid #3fb950; }
+    .badge.done { background: #122117; color: #3fb950; border: 1px solid #3fb950; }
+    .phase-bar { height: 6px; border-radius: 3px; background: #21262d; margin: 8px 0; overflow: hidden; }
+    .phase-bar-fill { height: 100%; background: #58a6ff; transition: width 0.2s; }
+    .warn {
+      background: #2d1f12;
+      border: 1px solid #f0883e;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #f0883e;
+      margin-bottom: 16px;
+    }
+    .graph-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .airport-node {
+      background: #0d1117;
+      border: 2px solid #30363d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-width: 120px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+    }
+    .airport-node.current { border-color: #58a6ff; box-shadow: 0 0 0 2px #58a6ff44; }
+    .airport-node .name { font-weight: 700; color: #e6edf3; margin-bottom: 6px; }
+    .airport-node .name.jfk { color: #f0883e; }
+    .edge-list { list-style: none; }
+    .edge-list li { padding: 2px 0; color: #8b949e; }
+    .edge-list li.used { color: #484f58; text-decoration: line-through; }
+    .edge-list li.active { color: #d2a8ff; font-weight: 700; }
+    .edge-list li.next { color: #3fb950; }
+    .call-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+    }
+    .stack-frame {
+      background: #21262d;
+      border: 1px solid #30363d;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .stack-frame.top { border-color: #58a6ff; color: #58a6ff; }
+    .stack-arrow { color: #484f58; }
+    .route-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+      min-height: 36px;
+    }
+    .route-chip {
+      background: #122117;
+      border: 1px solid #3fb950;
+      color: #3fb950;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .route-chip.new { animation: pop 0.3s ease; box-shadow: 0 0 8px #3fb95066; }
+    .route-arrow { color: #484f58; }
+    .route-empty { color: #484f58; font-style: italic; }
+    .ticket-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      margin-top: 8px;
+    }
+    .ticket-table th, .ticket-table td {
+      border: 1px solid #30363d;
+      padding: 6px 10px;
+      text-align: left;
+    }
+    .ticket-table th { color: #8b949e; background: #0d1117; }
+    .ticket-table tr.used td { color: #484f58; text-decoration: line-through; }
+    .ticket-table tr.active td { background: #1f1229; color: #d2a8ff; }
+    @keyframes pop {
+      from { transform: scale(1.2); }
+      to { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <h1>LC 332 — Reconstruct Itinerary</h1>
+  <p class="subtitle">
+    Step through <strong>Hierholzer's algorithm</strong>: build a lex-sorted graph, DFS from <code>JFK</code>,
+  <code>poll()</code> each ticket, then <code>route.addFirst(airport)</code> when stuck.
+    Watch the itinerary build <em>in reverse</em> until the final forward path appears.
+  </p>
+
+  <div class="warn">
+    <strong>Eulerian path, not Hamiltonian:</strong> you may revisit airports — you must use every <em>ticket (edge)</em> exactly once.
+    Lexicographic minimum comes from always taking the smallest destination first (<code>PriorityQueue</code>).
+  </div>
+
+  <div class="panel">
+    <h2>Controls</h2>
+    <div class="controls">
+      <label>Preset:
+        <select id="preset">
+          <option value="custom">Custom</option>
+          <option value="user" selected>Your main() example</option>
+          <option value="simple">LC ex.1 — JFK,MUC,LHR,SFO</option>
+          <option value="cycle">LC ex.2 — cycle (lex min)</option>
+        </select>
+      </label>
+      <button id="resetBtn">Reset</button>
+      <button id="stepBtn">Next step</button>
+      <button id="prevBtn" class="secondary">Prev step</button>
+      <button id="autoBtn" class="secondary">Auto play</button>
+    </div>
+    <div style="margin-top:10px">
+      <label>Tickets (one per line: FROM,TO):</label>
+      <textarea id="ticketInput">JFK,MUC
+MUC,LHR
+LHR,SFO
+SFO,SJC</textarea>
+    </div>
+    <div class="meta">
+      Step <strong id="stepNum">0</strong> / <strong id="totalSteps">0</strong>
+      &nbsp;|&nbsp; Phase: <strong id="phaseLabel">—</strong>
+      &nbsp;|&nbsp; DFS depth: <strong id="dfsDepth">—</strong>
+      &nbsp;|&nbsp; Tickets used: <strong id="usedCount">—</strong>
+    </div>
+    <div class="phase-bar"><div class="phase-bar-fill" id="phaseBar" style="width:0%"></div></div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>Code (ReconstructItineray.java — Hierholzer)</h2>
+      <pre class="code" id="codeBlock"></pre>
+    </div>
+    <div class="panel">
+      <h2>What is happening now?</h2>
+      <div class="explain" id="explainBox">
+        <h3>Ready</h3>
+        <p>Click <strong>Next step</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Graph (remaining outgoing edges)</h2>
+    <div class="graph-grid" id="graphGrid"></div>
+    <div class="side-panels">
+      <div class="info-box">
+        <h4>DFS call stack</h4>
+        <div class="call-stack" id="callStack">—</div>
+      </div>
+      <div class="info-box">
+        <h4>Route (built with addFirst → read left-to-right)</h4>
+        <div class="route-bar" id="routeBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>All tickets</h2>
+    <div id="ticketTableWrap"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Step log</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <script>
+    const CODE = [
+      { n: 1,  t: '<span class="kw">public</span> List&lt;String&gt; <span class="fn">findItinerary</span>(List&lt;List&lt;String&gt;&gt; tickets) {' },
+      { n: 2,  t: '    Map&lt;String, PriorityQueue&lt;String&gt;&gt; graph = <span class="kw">new</span> HashMap&lt;&gt;();' },
+      { n: 3,  t: '    <span class="kw">for</span> (List&lt;String&gt; t : tickets) {' },
+      { n: 4,  t: '        graph.computeIfAbsent(t.get(<span class="num">0</span>), k -&gt; <span class="kw">new</span> PriorityQueue&lt;&gt;()).add(t.get(<span class="num">1</span>));' },
+      { n: 5,  t: '    }  <span class="cm">// PQ = lex-smallest destination first</span>' },
+      { n: 6,  t: '    LinkedList&lt;String&gt; route = <span class="kw">new</span> LinkedList&lt;&gt;();' },
+      { n: 7,  t: '    <span class="fn">dfs</span>(<span class="str">"JFK"</span>, graph, route);' },
+      { n: 8,  t: '    <span class="kw">return</span> route;' },
+      { n: 9,  t: '}' },
+      { n: 10, t: '' },
+      { n: 11, t: '<span class="kw">void</span> <span class="fn">dfs</span>(String airport, Map graph, LinkedList route) {' },
+      { n: 12, t: '    PriorityQueue pq = graph.get(airport);' },
+      { n: 13, t: '    <span class="kw">while</span> (pq != <span class="kw">null</span> &amp;&amp; !pq.isEmpty()) {' },
+      { n: 14, t: '        <span class="fn">dfs</span>(pq.poll(), graph, route);  <span class="cm">// use ticket, go deeper</span>' },
+      { n: 15, t: '    }' },
+      { n: 16, t: '    route.addFirst(airport);  <span class="cm">// post-order: reverse build</span>' },
+      { n: 17, t: '}' },
+    ];
+
+    const PRESETS = {
+      user: [
+        ["JFK", "MUC"], ["MUC", "LHR"], ["LHR", "SFO"], ["SFO", "SJC"]
+      ],
+      simple: [
+        ["JFK", "MUC"], ["MUC", "LHR"], ["LHR", "SFO"]
+      ],
+      cycle: [
+        ["JFK", "SFO"], ["JFK", "ATL"], ["SFO", "ATL"],
+        ["ATL", "JFK"], ["ATL", "SFO"]
+      ],
+    };
+
+    const EXPECTED = {
+      user: ["JFK", "MUC", "LHR", "SFO", "SJC"],
+      simple: ["JFK", "MUC", "LHR", "SFO"],
+      cycle: ["JFK", "ATL", "JFK", "SFO", "ATL", "SFO"],
+    };
+
+    let steps = [];
+    let stepIndex = 0;
+    let autoTimer = null;
+
+    function parseTickets(text) {
+      return text.trim().split(/\n/).map(line => {
+        const parts = line.trim().split(/[,\s]+/).filter(Boolean);
+        if (parts.length < 2) return null;
+        return [parts[0].toUpperCase(), parts[1].toUpperCase()];
+      }).filter(Boolean);
+    }
+
+    function ticketsToText(tickets) {
+      return tickets.map(t => t.join(",")).join("\n");
+    }
+
+    function cloneGraph(g) {
+      const c = {};
+      for (const k of Object.keys(g)) c[k] = [...g[k]];
+      return c;
+    }
+
+    function buildGraph(tickets) {
+      const graph = {};
+      for (const [from, to] of tickets) {
+        if (!graph[from]) graph[from] = [];
+        graph[from].push(to);
+      }
+      for (const k of Object.keys(graph)) graph[k].sort();
+      return graph;
+    }
+
+    function allAirports(tickets) {
+      const set = new Set();
+      for (const [a, b] of tickets) { set.add(a); set.add(b); }
+      return [...set].sort();
+    }
+
+    function countUsedTickets(initialGraph, currentGraph) {
+      let used = 0;
+      for (const k of Object.keys(initialGraph)) {
+        const init = initialGraph[k].length;
+        const cur = (currentGraph[k] || []).length;
+        used += init - cur;
+      }
+      return used;
+    }
+
+    function buildSteps(tickets) {
+      const steps = [];
+      const graph = buildGraph(tickets);
+      const initialGraph = cloneGraph(graph);
+      const route = [];
+      const airports = allAirports(tickets);
+      let ticketUsed = new Array(tickets.length).fill(false);
+
+      function snap(partial) {
+        return {
+          graph: cloneGraph(graph),
+          initialGraph: cloneGraph(initialGraph),
+          route: [...route],
+          tickets: tickets.map(t => [...t]),
+          ticketUsed: [...ticketUsed],
+          airports,
+          totalTickets: tickets.length,
+          ...partial,
+        };
+      }
+
+      steps.push(snap({
+        line: 1, phase: "intro",
+        title: "Problem setup",
+        text: tickets.length + " tickets → itinerary of " + (tickets.length + 1) + " airports. Must start at JFK, use every ticket once, lex-smallest path.",
+        why: "This is an Eulerian path on a directed graph.",
+        callStack: [],
+        currentAirport: null,
+        lastEdge: null,
+        newChip: null,
+      }));
+
+      steps.push(snap({
+        line: 3, phase: "build",
+        title: "Build graph with PriorityQueue",
+        text: "For each ticket, add destination to min-heap at source airport.",
+        why: "PriorityQueue.poll() always returns lexicographically smallest next airport.",
+        callStack: [],
+        currentAirport: null,
+        graphSummary: Object.keys(graph).sort().map(k =>
+          k + " → [" + graph[k].join(", ") + "]"
+        ).join(" | "),
+      }));
+
+      function markTicketUsed(from, to) {
+        for (let i = 0; i < tickets.length; i++) {
+          if (!ticketUsed[i] && tickets[i][0] === from && tickets[i][1] === to) {
+            ticketUsed[i] = true;
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      function dfs(airport, callStack, depth) {
+        callStack = [...callStack, airport];
+
+        steps.push(snap({
+          line: 11, phase: "dfs-enter",
+          title: 'dfs("' + airport + '") enter',
+          text: 'At "' + airport + '". Outgoing edges left: [' + ((graph[airport] || []).join(", ") || "none") + "].",
+          why: "Enter DFS frame. While edges remain, poll smallest and recurse.",
+          callStack,
+          currentAirport: airport,
+          depth,
+          lastEdge: null,
+        }));
+
+        while (graph[airport] && graph[airport].length > 0) {
+          const next = graph[airport].shift();
+          const tIdx = markTicketUsed(airport, next);
+
+          steps.push(snap({
+            line: 14, phase: "poll",
+            title: "poll() → " + airport + " → " + next,
+            text: "Consume ticket #" + (tIdx + 1) + ": " + airport + "→" + next + ". Recurse dfs(\"" + next + "\").",
+            why: "Same as pq.poll() in Java — removes one copy of that edge.",
+            callStack,
+            currentAirport: airport,
+            lastEdge: [airport, next],
+            activeTicket: tIdx,
+            depth,
+          }));
+
+          dfs(next, callStack, depth + 1);
+        }
+
+        route.unshift(airport);
+
+        steps.push(snap({
+          line: 16, phase: "addFirst",
+          title: 'route.addFirst("' + airport + '")',
+          text: "No more tickets from \"" + airport + "\". Prepend to route. Current route: [" + route.join(" → ") + "].",
+          why: "Hierholzer builds path backwards. addFirst = prepend. Final read left→right.",
+          callStack,
+          currentAirport: airport,
+          depth,
+          newChip: airport,
+          lastEdge: null,
+        }));
+      }
+
+      steps.push(snap({
+        line: 7, phase: "start",
+        title: 'Call dfs("JFK")',
+        text: "Start Eulerian trail from JFK.",
+        why: "Problem always starts at JFK.",
+        callStack: [],
+        currentAirport: "JFK",
+      }));
+
+      dfs("JFK", [], 0);
+
+      steps.push(snap({
+        line: 8, phase: "done",
+        title: "Return final route",
+        text: "Itinerary: " + route.join(" → "),
+        why: "All " + tickets.length + " tickets used. Lexicographically smallest valid path.",
+        callStack: [],
+        currentAirport: null,
+        answer: [...route],
+        isDone: true,
+      }));
+
+      return steps;
+    }
+
+    function renderCode(line) {
+      document.getElementById("codeBlock").innerHTML = CODE.map(row => {
+        const cls = row.n === line ? "code-line active" : "code-line";
+        return '<span class="' + cls + '">' + row.t + "</span>";
+      }).join("\n");
+    }
+
+    function renderGraph(step) {
+      const grid = document.getElementById("graphGrid");
+      if (!step) { grid.innerHTML = ""; return; }
+
+      const init = step.initialGraph;
+      const cur = step.graph;
+      const current = step.currentAirport;
+      const lastEdge = step.lastEdge;
+
+      grid.innerHTML = step.airports.map(ap => {
+        const remaining = cur[ap] || [];
+        const initial = init[ap] || [];
+        const isCurrent = ap === current;
+        const cls = "airport-node" + (isCurrent ? " current" : "");
+        const nameCls = ap === "JFK" ? "name jfk" : "name";
+
+        let edgesHtml = "";
+        if (initial.length === 0 && remaining.length === 0) {
+          edgesHtml = '<li style="color:#484f58">(no outgoing)</li>';
+        } else {
+          const usedCount = initial.length - remaining.length;
+          for (let i = 0; i < initial.length; i++) {
+            const dest = initial[i];
+            const isUsed = i < usedCount;
+            const isActive = lastEdge && lastEdge[0] === ap && lastEdge[1] === dest && step.phase === "poll";
+            const isNext = !isUsed && remaining[0] === dest && isCurrent && step.phase === "dfs-enter";
+            let liCls = isUsed ? "used" : (isActive ? "active" : (isNext ? "next" : ""));
+            edgesHtml += '<li class="' + liCls + '">→ ' + dest + '</li>';
+          }
+        }
+
+        return '<div class="' + cls + '"><div class="' + nameCls + '">' + ap + '</div><ul class="edge-list">' + edgesHtml + '</ul></div>';
+      }).join("");
+    }
+
+    function renderCallStack(step) {
+      const el = document.getElementById("callStack");
+      if (!step || !step.callStack || step.callStack.length === 0) {
+        el.innerHTML = '<span style="color:#484f58">—</span>';
+        return;
+      }
+      el.innerHTML = step.callStack.map((frame, i) => {
+        const isTop = i === step.callStack.length - 1;
+        const arrow = i > 0 ? '<span class="stack-arrow"> → </span>' : "";
+        return arrow + '<span class="stack-frame' + (isTop ? " top" : "") + '">dfs("' + frame + '")</span>';
+      }).join("");
+    }
+
+    function renderRoute(step) {
+      const el = document.getElementById("routeBar");
+      if (!step || step.route.length === 0) {
+        el.innerHTML = '<span class="route-empty">(empty — addFirst will prepend airports)</span>';
+        return;
+      }
+      el.innerHTML = step.route.map((ap, i) => {
+        const isNew = step.newChip === ap && i === 0 && step.phase === "addFirst";
+        const chip = '<span class="route-chip' + (isNew ? " new" : "") + '">' + ap + "</span>";
+        const arrow = i < step.route.length - 1 ? '<span class="route-arrow"> → </span>' : "";
+        return chip + arrow;
+      }).join("");
+    }
+
+    function renderTicketTable(step) {
+      const wrap = document.getElementById("ticketTableWrap");
+      if (!step) { wrap.innerHTML = ""; return; }
+
+      let html = '<table class="ticket-table"><tr><th>#</th><th>From</th><th>To</th><th>Status</th></tr>';
+      step.tickets.forEach((t, i) => {
+        const used = step.ticketUsed[i];
+        const active = step.activeTicket === i;
+        const cls = active ? "active" : (used ? "used" : "");
+        html += "<tr class=\"" + cls + "\"><td>" + (i + 1) + "</td><td>" + t[0] + "</td><td>" + t[1] + "</td><td>" +
+          (active ? "using now" : (used ? "used" : "pending")) + "</td></tr>";
+      });
+      html += "</table>";
+      wrap.innerHTML = html;
+    }
+
+    function renderStep() {
+      const step = stepIndex > 0 ? steps[stepIndex - 1] : null;
+
+      document.getElementById("stepNum").textContent = stepIndex;
+      document.getElementById("totalSteps").textContent = steps.length;
+      document.getElementById("phaseLabel").textContent = step ? step.phase : "—";
+      document.getElementById("dfsDepth").textContent = step && step.depth != null ? step.depth : "—";
+      document.getElementById("usedCount").textContent = step
+        ? countUsedTickets(step.initialGraph, step.graph) + " / " + step.totalTickets
+        : "—";
+      document.getElementById("phaseBar").style.width = steps.length ? (stepIndex / steps.length * 100) + "%" : "0%";
+
+      if (!step) {
+        document.getElementById("explainBox").innerHTML = "<h3>Ready</h3><p>Click <strong>Next step</strong>.</p>";
+        renderCode(-1);
+        renderGraph(null);
+        renderCallStack(null);
+        renderRoute(null);
+        renderTicketTable(null);
+        return;
+      }
+
+      renderCode(step.line);
+
+      let badge = "";
+      if (step.phase === "build" || step.phase === "intro") badge = '<span class="badge build">BUILD</span>';
+      if (step.phase === "dfs-enter" || step.phase === "start") badge = '<span class="badge dfs">DFS</span>';
+      if (step.phase === "poll") badge = '<span class="badge poll">POLL</span>';
+      if (step.phase === "addFirst") badge = '<span class="badge add">addFirst</span>';
+      if (step.isDone) badge += '<span class="badge done">ANSWER</span>';
+
+      document.getElementById("explainBox").innerHTML =
+        "<h3>" + step.title + badge + "</h3>" +
+        "<p>" + step.text + "</p>" +
+        "<div class=\"why\"><strong>Why:</strong> " + step.why + "</div>" +
+        (step.answer ? "<div class=\"formula\">" + step.answer.join(" → ") + "</div>" : "") +
+        (step.graphSummary ? "<div class=\"formula\" style=\"color:#58a6ff;margin-top:8px\">" + step.graphSummary + "</div>" : "");
+
+      renderGraph(step);
+      renderCallStack(step);
+      renderRoute(step);
+      renderTicketTable(step);
+    }
+
+    function rebuildLog(upTo) {
+      const logEl = document.getElementById("log");
+      logEl.textContent = "";
+      for (let i = 1; i <= upTo; i++) {
+        const s = steps[i - 1];
+        logEl.textContent += (i > 1 ? "\n" : "") + "Step " + i + ": [" + s.phase + "] " + s.title;
+      }
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function reset() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        document.getElementById("autoBtn").textContent = "Auto play";
+      }
+      const preset = document.getElementById("preset").value;
+      if (preset !== "custom" && PRESETS[preset]) {
+        document.getElementById("ticketInput").value = ticketsToText(PRESETS[preset]);
+      }
+      const tickets = parseTickets(document.getElementById("ticketInput").value);
+      if (!tickets.length) {
+        alert("Add at least one ticket (FROM,TO per line).");
+        return;
+      }
+      const hasJfk = tickets.some(t => t[0] === "JFK" || t[1] === "JFK");
+      if (!hasJfk) {
+        alert("LC 332 requires a path starting at JFK — include JFK in at least one ticket.");
+        return;
+      }
+      steps = buildSteps(tickets);
+      stepIndex = 0;
+      document.getElementById("log").textContent = "";
+      renderStep();
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", reset);
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      if (stepIndex < steps.length) {
+        stepIndex++;
+        renderStep();
+        rebuildLog(stepIndex);
+      }
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (stepIndex > 0) {
+        stepIndex--;
+        renderStep();
+        rebuildLog(stepIndex);
+      }
+    });
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        document.getElementById("autoBtn").textContent = "Auto play";
+        return;
+      }
+      document.getElementById("autoBtn").textContent = "Stop";
+      autoTimer = setInterval(() => {
+        if (stepIndex >= steps.length) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          document.getElementById("autoBtn").textContent = "Auto play";
+          return;
+        }
+        stepIndex++;
+        renderStep();
+        rebuildLog(stepIndex);
+      }, 900);
+    });
+    document.getElementById("preset").addEventListener("change", () => {
+      const p = document.getElementById("preset").value;
+      if (p !== "custom" && PRESETS[p]) {
+        document.getElementById("ticketInput").value = ticketsToText(PRESETS[p]);
+        reset();
+      }
+    });
+
+    reset();
+  </script>
+</body>
+</html>

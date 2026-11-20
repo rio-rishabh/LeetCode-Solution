@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LC 399 — Evaluate Division · Code Steps</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e6edf3;
+      padding: 24px;
+      line-height: 1.55;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .subtitle { color: #8b949e; margin-bottom: 20px; max-width: 980px; }
+    .panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { font-size: 1rem; margin-bottom: 12px; color: #58a6ff; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, textarea, input {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+    }
+    textarea { width: 100%; min-height: 72px; resize: vertical; }
+    button {
+      background: #238636;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button.secondary { background: #21262d; border: 1px solid #30363d; }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+    pre.code {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.72rem;
+      overflow-x: auto;
+      line-height: 1.42;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+    .code-line { display: block; padding: 1px 6px; border-radius: 3px; white-space: pre; }
+    .code-line.active { background: #2d1f12; border-left: 3px solid #f0883e; }
+    .kw { color: #ff7b72; }
+    .fn { color: #d2a8ff; }
+    .cm { color: #8b949e; }
+    .num { color: #79c0ff; }
+    .str { color: #a5d6ff; }
+    .explain {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 14px;
+      min-height: 140px;
+    }
+    .explain h3 { font-size: 0.9rem; color: #f0883e; margin-bottom: 8px; }
+    .explain p { font-size: 0.88rem; color: #c9d1d9; margin-bottom: 8px; }
+    .explain .why { color: #8b949e; font-size: 0.84rem; border-left: 3px solid #30363d; padding-left: 10px; }
+    .explain .formula {
+      font-family: ui-monospace, monospace;
+      background: #161b22;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #3fb950;
+    }
+    .meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: #8b949e; margin: 8px 0; }
+    .meta strong { color: #e6edf3; }
+    .side-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 800px) { .side-panels { grid-template-columns: 1fr; } }
+    .info-box {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.82rem;
+    }
+    .info-box h4 { color: #58a6ff; font-size: 0.82rem; margin-bottom: 6px; }
+    .log {
+      font-family: ui-monospace, monospace;
+      font-size: 0.76rem;
+      background: #0d1117;
+      padding: 10px;
+      border-radius: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #8b949e;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      margin-left: 6px;
+    }
+    .badge.build { background: #1c2128; color: #58a6ff; border: 1px solid #58a6ff; }
+    .badge.query { background: #2d1f12; color: #f0883e; border: 1px solid #f0883e; }
+    .badge.dfs { background: #1f1229; color: #d2a8ff; border: 1px solid #d2a8ff; }
+    .badge.skip { background: #2d1214; color: #f85149; border: 1px solid #f85149; }
+    .badge.found { background: #122117; color: #3fb950; border: 1px solid #3fb950; }
+    .badge.done { background: #122117; color: #3fb950; border: 1px solid #3fb950; }
+    .phase-bar { height: 6px; border-radius: 3px; background: #21262d; margin: 8px 0; overflow: hidden; }
+    .phase-bar-fill { height: 100%; background: #58a6ff; transition: width 0.2s; }
+    .warn {
+      background: #2d1f12;
+      border: 1px solid #f0883e;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #f0883e;
+      margin-bottom: 16px;
+    }
+    .tip {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #8b949e;
+      margin-bottom: 16px;
+    }
+    .tip strong { color: #58a6ff; }
+    .graph-svg { width: 100%; max-width: 640px; display: block; margin: 0 auto; }
+    .dist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+    .dist-table th, .dist-table td {
+      border: 1px solid #30363d;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    .dist-table th { color: #8b949e; background: #0d1117; }
+    .dist-table td.updated { background: #1f1229; color: #d2a8ff; font-weight: 700; }
+    .dist-table td.final { background: #122117; color: #3fb950; }
+    .dist-table td.unreach { color: #f85149; }
+    .dist-table td.current { box-shadow: inset 0 0 0 2px #58a6ff; }
+    .chip-list {
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 32px;
+    }
+    .chip {
+      background: #21262d;
+      border: 1px solid #30363d;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .chip.active { border-color: #58a6ff; color: #58a6ff; background: #1c2128; }
+    .chip.visited { border-color: #f0883e; color: #f0883e; background: #2d1f12; }
+    .chip.path { border-color: #d2a8ff; color: #d2a8ff; background: #1f1229; }
+    .chip.ok { border-color: #3fb950; color: #3fb950; }
+    .chip.bad { border-color: #f85149; color: #f85149; }
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 800px) { .input-grid { grid-template-columns: 1fr; } }
+    .input-grid label { display: block; font-size: 0.82rem; color: #8b949e; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <h1>LC 399 — Evaluate Division <span style="color:#8b949e;font-weight:400">(Code Steps)</span></h1>
+  <p class="subtitle">
+    Line-by-line Java walkthrough for interview prep. Each step highlights the active code line,
+    shows DFS state (visited / path / product), and updates the answers array.
+    For the math-only explanation (no code), open <code>EvaluateDivision_Concept.html</code>.
+  </p>
+
+  <div class="warn">
+    <strong>Key identity:</strong> <code>(a/b) * (b/c) = a/c</code>.
+    Multiply weights along the DFS path. Unknown / unreachable → <code>-1.0</code>.
+    Note: <code>x/x</code> is <code>1.0</code> only if <code>x</code> appeared in some equation.
+  </div>
+
+  <div class="tip">
+    <strong>Prep tip:</strong> Memorize the shape — build bidirectional map → for each query check missing / same /
+    else <code>dfs(cur, target, seen, acc * weight)</code>. Speak the cancel identity while coding.
+  </div>
+
+  <div class="panel">
+    <h2>Controls</h2>
+    <div class="controls">
+      <label>Preset:
+        <select id="preset">
+          <option value="custom">Custom</option>
+          <option value="lc" selected>LC example — [6, 0.5, -1, 1, -1]</option>
+          <option value="currency">Currency: USD / EUR / JPY</option>
+          <option value="self">Self-query traps (x/x)</option>
+          <option value="disconnect">Disconnected components</option>
+        </select>
+      </label>
+      <button id="resetBtn">Reset</button>
+      <button id="stepBtn">Next step</button>
+      <button id="prevBtn" class="secondary">Prev step</button>
+      <button id="autoBtn" class="secondary">Auto play</button>
+    </div>
+    <div class="input-grid">
+      <div>
+        <label>Equations (one per line: a,b,value) — means a/b = value</label>
+        <textarea id="eqInput">a,b,2.0
+b,c,3.0</textarea>
+      </div>
+      <div>
+        <label>Queries (one per line: a,b) — ask for a/b</label>
+        <textarea id="queryInput">a,c
+b,a
+a,e
+a,a
+x,x</textarea>
+      </div>
+    </div>
+    <div class="meta">
+      Step <strong id="stepNum">0</strong> / <strong id="totalSteps">0</strong>
+      &nbsp;|&nbsp; Phase: <strong id="phaseLabel">—</strong>
+      &nbsp;|&nbsp; Answers: <strong id="finalAns">—</strong>
+    </div>
+    <div class="phase-bar"><div class="phase-bar-fill" id="phaseBar" style="width:0%"></div></div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>Code (EvaluateDivison_CurrencyConversion.java)</h2>
+      <pre class="code" id="codeBlock"></pre>
+    </div>
+    <div class="panel">
+      <h2>What is happening now?</h2>
+      <div class="explain" id="explainBox">
+        <h3>Ready</h3>
+        <p>Click <strong>Next step</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Graph</h2>
+    <svg class="graph-svg" id="graphSvg" viewBox="0 0 640 320"></svg>
+    <div class="side-panels">
+      <div class="info-box">
+        <h4>DFS state</h4>
+        <div id="dfsState" style="font-family:ui-monospace,monospace;font-size:0.8rem;color:#c9d1d9">—</div>
+        <div style="margin-top:8px">
+          <h4>Visited</h4>
+          <div class="chip-list" id="visitedList">—</div>
+        </div>
+        <div style="margin-top:8px">
+          <h4>Path (product so far)</h4>
+          <div class="chip-list" id="pathList">—</div>
+        </div>
+      </div>
+      <div class="info-box">
+        <h4>Query results</h4>
+        <div id="ansTableWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Step log</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <script>
+    const CODE = [
+      { n: 1,  t: '<span class="kw">public double</span>[] <span class="fn">calcEquation</span>(List&lt;List&lt;String&gt;&gt; equations, <span class="kw">double</span>[] values,' },
+      { n: 2,  t: '                              List&lt;List&lt;String&gt;&gt; queries) {' },
+      { n: 3,  t: '    Map&lt;String, Map&lt;String, Double&gt;&gt; g = <span class="kw">new</span> HashMap&lt;&gt;();' },
+      { n: 4,  t: '    <span class="cm">// Build: a/b=v  ⇒  a→b (v) and b→a (1/v)</span>' },
+      { n: 5,  t: '    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; equations.size(); i++) {' },
+      { n: 6,  t: '        String a = equations.get(i).get(<span class="num">0</span>), b = equations.get(i).get(<span class="num">1</span>);' },
+      { n: 7,  t: '        <span class="kw">double</span> v = values[i];' },
+      { n: 8,  t: '        g.computeIfAbsent(a, k -&gt; <span class="kw">new</span> HashMap&lt;&gt;()).put(b, v);' },
+      { n: 9,  t: '        g.computeIfAbsent(b, k -&gt; <span class="kw">new</span> HashMap&lt;&gt;()).put(a, <span class="num">1.0</span> / v);' },
+      { n: 10, t: '    }' },
+      { n: 11, t: '    <span class="kw">double</span>[] ans = <span class="kw">new double</span>[queries.size()];' },
+      { n: 12, t: '    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; queries.size(); i++) {' },
+      { n: 13, t: '        String s = queries.get(i).get(<span class="num">0</span>), t = queries.get(i).get(<span class="num">1</span>);' },
+      { n: 14, t: '        <span class="kw">if</span> (!g.containsKey(s) || !g.containsKey(t)) ans[i] = -<span class="num">1.0</span>;' },
+      { n: 15, t: '        <span class="kw">else if</span> (s.equals(t)) ans[i] = <span class="num">1.0</span>;' },
+      { n: 16, t: '        <span class="kw">else</span> ans[i] = <span class="fn">dfs</span>(s, t, g, <span class="kw">new</span> HashSet&lt;&gt;(), <span class="num">1.0</span>);' },
+      { n: 17, t: '    }' },
+      { n: 18, t: '    <span class="kw">return</span> ans;' },
+      { n: 19, t: '}' },
+      { n: 20, t: '' },
+      { n: 21, t: '<span class="kw">private double</span> <span class="fn">dfs</span>(String cur, String target,' },
+      { n: 22, t: '                     Map&lt;String, Map&lt;String, Double&gt;&gt; g,' },
+      { n: 23, t: '                     Set&lt;String&gt; seen, <span class="kw">double</span> acc) {' },
+      { n: 24, t: '    <span class="kw">if</span> (cur.equals(target)) <span class="kw">return</span> acc;  <span class="cm">// found path</span>' },
+      { n: 25, t: '    seen.add(cur);' },
+      { n: 26, t: '    <span class="kw">for</span> (var e : g.get(cur).entrySet()) {' },
+      { n: 27, t: '        <span class="kw">if</span> (seen.contains(e.getKey())) <span class="kw">continue</span>;' },
+      { n: 28, t: '        <span class="kw">double</span> res = <span class="fn">dfs</span>(e.getKey(), target, g, seen, acc * e.getValue());' },
+      { n: 29, t: '        <span class="kw">if</span> (res != -<span class="num">1.0</span>) <span class="kw">return</span> res;  <span class="cm">// multiply edge weight</span>' },
+      { n: 30, t: '    }' },
+      { n: 31, t: '    <span class="kw">return</span> -<span class="num">1.0</span>;  <span class="cm">// no path</span>' },
+      { n: 32, t: '}' },
+    ];
+
+    const PRESETS = {
+      lc: {
+        eqs: [["a","b",2.0],["b","c",3.0]],
+        queries: [["a","c"],["b","a"],["a","e"],["a","a"],["x","x"]],
+      },
+      currency: {
+        eqs: [["USD","EUR",0.92],["EUR","JPY",160.0]],
+        queries: [["USD","JPY"],["JPY","USD"],["USD","USD"],["GBP","USD"]],
+      },
+      self: {
+        eqs: [["a","b",2.0]],
+        queries: [["a","a"],["b","b"],["x","x"]],
+      },
+      disconnect: {
+        eqs: [["a","b",2.0],["c","d",3.0]],
+        queries: [["a","b"],["a","c"],["c","d"],["b","d"]],
+      },
+    };
+
+    let steps = [];
+    let stepIndex = 0;
+    let autoTimer = null;
+
+    function parseEqs(text) {
+      return text.trim().split(/\n/).map(line => {
+        const p = line.trim().split(/[,\s]+/);
+        if (p.length < 3) return null;
+        return [p[0], p[1], parseFloat(p[2])];
+      }).filter(Boolean);
+    }
+
+    function parseQueries(text) {
+      return text.trim().split(/\n/).map(line => {
+        const p = line.trim().split(/[,\s]+/);
+        if (p.length < 2) return null;
+        return [p[0], p[1]];
+      }).filter(Boolean);
+    }
+
+    function eqsToText(eqs) {
+      return eqs.map(e => e[0] + "," + e[1] + "," + e[2]).join("\n");
+    }
+
+    function queriesToText(qs) {
+      return qs.map(q => q[0] + "," + q[1]).join("\n");
+    }
+
+    function fmt(n) {
+      if (n == null) return "—";
+      if (n === -1) return "-1.0";
+      const s = Number(n.toPrecision(6));
+      return String(s);
+    }
+
+    function buildSteps(eqs, queries) {
+      const out = [];
+      const graph = {}; // node -> {nei: weight}
+      const edges = []; // [u,v,w] directed for drawing
+
+      function snap(partial) {
+        const nodes = Object.keys(graph).sort();
+        return {
+          nodes,
+          edges: edges.map(e => [...e]),
+          graph: JSON.parse(JSON.stringify(graph)),
+          answers: answers.slice(),
+          ...partial,
+        };
+      }
+
+      const answers = queries.map(() => null);
+
+      out.push(snap({
+        line: 1, phase: "intro",
+        title: "Problem — ratios as a graph",
+        text: "Equations give known ratios. Each query asks for another ratio. Unknown / unreachable → -1.0.",
+        why: "Same structure as currency conversion: chain rates by multiplying along a path.",
+        current: null, target: null, path: [], visited: [], product: null, activeEdge: null, queryIdx: null,
+      }));
+
+      // Build graph
+      for (let i = 0; i < eqs.length; i++) {
+        const [a, b, v] = eqs[i];
+        if (!graph[a]) graph[a] = {};
+        if (!graph[b]) graph[b] = {};
+        graph[a][b] = v;
+        graph[b][a] = 1.0 / v;
+        edges.push([a, b, v]);
+        edges.push([b, a, 1.0 / v]);
+
+        out.push(snap({
+          line: 8, phase: "build",
+          title: "Add equation " + a + " / " + b + " = " + v,
+          text: "Edges: " + a + " → " + b + " (" + fmt(v) + ") and " + b + " → " + a + " (" + fmt(1 / v) + ").",
+          why: "If you know a/b, you also know b/a = 1/(a/b). Bidirectional weighted edges.",
+          current: a, target: b, path: [], visited: [], product: null,
+          activeEdge: [a, b], queryIdx: null, buildEq: [a, b, v],
+        }));
+      }
+
+      out.push(snap({
+        line: 11, phase: "build",
+        title: "Graph ready — run queries",
+        text: "Nodes: {" + Object.keys(graph).sort().join(", ") + "}. Now answer each query with DFS (product of weights).",
+        why: "Connectivity = convertible. Path product = conversion rate / division result.",
+        current: null, target: null, path: [], visited: [], product: null, activeEdge: null, queryIdx: null,
+      }));
+
+      // Process queries
+      for (let qi = 0; qi < queries.length; qi++) {
+        const [s, t] = queries[qi];
+
+        out.push(snap({
+          line: 13, phase: "query",
+          title: "Query[" + qi + "]: " + s + " / " + t + " = ?",
+          text: "Start looking for a path from " + s + " to " + t + ", multiplying edge weights.",
+          why: "Each hop multiplies by the local ratio; intermediates cancel: (s/x)*(x/t)=s/t.",
+          current: s, target: t, path: [], visited: [], product: null, activeEdge: null, queryIdx: qi,
+        }));
+
+        if (!graph[s] || !graph[t]) {
+          answers[qi] = -1.0;
+          out.push(snap({
+            line: 14, phase: "skip",
+            title: "Unknown variable → -1.0",
+            text: (!graph[s] ? s : t) + " never appeared in any equation. Cannot evaluate.",
+            why: "Even x/x returns -1 if x is unknown — it is not in the graph.",
+            current: s, target: t, path: [], visited: [], product: null, activeEdge: null, queryIdx: qi,
+            queryDone: true,
+          }));
+          continue;
+        }
+
+        if (s === t) {
+          answers[qi] = 1.0;
+          out.push(snap({
+            line: 15, phase: "found",
+            title: "Same known variable → 1.0",
+            text: s + " / " + t + " = 1.0 because the variable exists in the graph.",
+            why: "Identity: anything divided by itself is 1 — but only if we know the variable.",
+            current: s, target: t, path: [s], visited: [s], product: 1.0, activeEdge: null, queryIdx: qi,
+            queryDone: true,
+          }));
+          continue;
+        }
+
+        // DFS with explicit step recording
+        const seen = new Set();
+        let foundVal = -1.0;
+        let foundPath = null;
+
+        function dfs(cur, acc, path) {
+          out.push(snap({
+            line: 24, phase: "dfs",
+            title: "Visit " + cur + "  (product = " + fmt(acc) + ")",
+            text: "At node " + cur + ". Looking for target " + t + ". Accumululated product so far: " + fmt(acc) + ".",
+            why: "acc = product of edge weights from start → cur = (start / cur).",
+            current: cur, target: t, path: path.slice(), visited: [...seen], product: acc,
+            activeEdge: null, queryIdx: qi,
+          }));
+
+          if (cur === t) {
+            foundVal = acc;
+            foundPath = path.slice();
+            out.push(snap({
+              line: 24, phase: "found",
+              title: "Reached target " + t,
+              text: "Path " + path.join(" → ") + ". Product = " + fmt(acc) + " = " + s + "/" + t + ".",
+              why: "Intermediate nodes cancel: multiply consecutive ratios to get start/target.",
+              current: cur, target: t, path: path.slice(), visited: [...seen], product: acc,
+              activeEdge: null, queryIdx: qi,
+            }));
+            return true;
+          }
+
+          seen.add(cur);
+          out.push(snap({
+            line: 25, phase: "dfs",
+            title: "Mark " + cur + " visited",
+            text: "seen.add(" + cur + ") to avoid cycles.",
+            why: "Undirected-looking graph (both directions) would loop forever without a visited set.",
+            current: cur, target: t, path: path.slice(), visited: [...seen], product: acc,
+            activeEdge: null, queryIdx: qi,
+          }));
+
+          const neighbors = Object.keys(graph[cur] || {}).sort();
+          for (const nei of neighbors) {
+            const w = graph[cur][nei];
+            if (seen.has(nei)) {
+              out.push(snap({
+                line: 27, phase: "skip",
+                title: "Skip visited neighbor " + nei,
+                text: nei + " already in seen — would create a cycle.",
+                why: "Only explore each node once per DFS for this query.",
+                current: cur, target: t, path: path.slice(), visited: [...seen], product: acc,
+                activeEdge: [cur, nei], queryIdx: qi,
+              }));
+              continue;
+            }
+
+            out.push(snap({
+              line: 28, phase: "dfs",
+              title: "Traverse " + cur + " → " + nei + " (*" + fmt(w) + ")",
+              text: "New product = " + fmt(acc) + " × " + fmt(w) + " = " + fmt(acc * w) + ". Recurse into " + nei + ".",
+              why: "Edge weight is the local ratio cur/nei. Multiplying extends the chain.",
+              current: nei, target: t, path: path.concat(nei), visited: [...seen], product: acc * w,
+              activeEdge: [cur, nei], queryIdx: qi,
+            }));
+
+            if (dfs(nei, acc * w, path.concat(nei))) return true;
+          }
+          return false;
+        }
+
+        const ok = dfs(s, 1.0, [s]);
+        answers[qi] = ok ? foundVal : -1.0;
+
+        out.push(snap({
+          line: ok ? 29 : 31, phase: ok ? "found" : "skip",
+          title: ok
+            ? "Query[" + qi + "] = " + fmt(foundVal)
+            : "Query[" + qi + "] = -1.0 (no path)",
+          text: ok
+            ? "DFS found path " + (foundPath || []).join(" → ") + ". Store ans[" + qi + "] = " + fmt(foundVal) + "."
+            : "DFS exhausted the component of " + s + " without reaching " + t + ". Disconnected.",
+          why: ok
+            ? "Return the product immediately once target is found (short-circuit)."
+            : "Both variables exist but live in different connected components.",
+          current: s, target: t,
+          path: foundPath || [],
+          visited: [...seen],
+          product: ok ? foundVal : null,
+          activeEdge: null, queryIdx: qi, queryDone: true,
+        }));
+      }
+
+      out.push(snap({
+        line: 18, phase: "done",
+        title: "return answers",
+        text: "Final: [" + answers.map(fmt).join(", ") + "]",
+        why: "One DFS per query is fine — constraints are tiny (≤ ~40 equations/queries).",
+        current: null, target: null, path: [], visited: [], product: null,
+        activeEdge: null, queryIdx: null, answer: answers.map(fmt), isDone: true,
+      }));
+
+      return out;
+    }
+
+    function nodePositions(nodes) {
+      const cx = 320, cy = 150, r = 110;
+      const pos = {};
+      const n = Math.max(nodes.length, 1);
+      nodes.forEach((name, i) => {
+        const angle = (2 * Math.PI * i) / n - Math.PI / 2;
+        pos[name] = { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+      });
+      return pos;
+    }
+
+    function renderGraph(step) {
+      const svg = document.getElementById("graphSvg");
+      if (!step || !step.nodes.length) {
+        svg.innerHTML = '<text x="320" y="160" fill="#484f58" text-anchor="middle" font-family="monospace">empty graph</text>';
+        return;
+      }
+
+      const pos = nodePositions(step.nodes);
+      let html = '<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8b949e"/></marker><marker id="arrowActive" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#d2a8ff"/></marker></defs>';
+
+      // Draw edges (offset parallel for bidirectional pairs)
+      const drawn = new Set();
+      for (const [u, v, w] of step.edges) {
+        const key = u + "->" + v;
+        if (drawn.has(key)) continue;
+        drawn.add(key);
+        const p1 = pos[u], p2 = pos[v];
+        if (!p1 || !p2) continue;
+
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        // slight perpendicular offset so both directions visible
+        const px = -uy * 8, py = ux * 8;
+        const x1 = p1.x + ux * 28 + px, y1 = p1.y + uy * 28 + py;
+        const x2 = p2.x - ux * 28 + px, y2 = p2.y - uy * 28 + py;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+
+        const isActive = step.activeEdge && step.activeEdge[0] === u && step.activeEdge[1] === v;
+        const inPath = step.path && step.path.includes(u) && step.path.includes(v) &&
+          Math.abs(step.path.indexOf(u) - step.path.indexOf(v)) === 1;
+        const color = isActive ? "#d2a8ff" : (inPath ? "#3fb950" : "#30363d");
+        const sw = isActive || inPath ? 2.5 : 1.5;
+
+        html += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+          '" stroke="' + color + '" stroke-width="' + sw +
+          '" marker-end="url(#' + (isActive ? "arrowActive" : "arrow") + ')"/>';
+        html += '<text x="' + (mx + px * 0.3) + '" y="' + (my + py * 0.3 - 4) +
+          '" fill="' + (isActive ? "#d2a8ff" : "#8b949e") +
+          '" font-size="11" text-anchor="middle" font-family="monospace">' + fmt(w) + "</text>";
+      }
+
+      for (const name of step.nodes) {
+        const p = pos[name];
+        const isCurrent = name === step.current;
+        const isTarget = name === step.target;
+        const isVisited = step.visited && step.visited.includes(name);
+        const onPath = step.path && step.path.includes(name);
+
+        let fill = "#161b22", stroke = "#30363d", sw = 2;
+        if (onPath) { fill = "#122117"; stroke = "#3fb950"; }
+        if (isVisited && !onPath) { fill = "#2d1f12"; stroke = "#f0883e"; }
+        if (isTarget) { stroke = "#f0883e"; sw = 3; }
+        if (isCurrent) { fill = "#1c2128"; stroke = "#58a6ff"; sw = 3; }
+
+        html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="26" fill="' + fill +
+          '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+        html += '<text x="' + p.x + '" y="' + (p.y + 5) + '" fill="#e6edf3" font-size="12" font-weight="700" text-anchor="middle" font-family="monospace">' +
+          name + "</text>";
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function renderAnsTable(step) {
+      const wrap = document.getElementById("ansTableWrap");
+      if (!step) { wrap.innerHTML = ""; return; }
+
+      const qs = parseQueries(document.getElementById("queryInput").value);
+      let html = '<table class="dist-table"><tr><th>#</th><th>query</th><th>ans</th></tr>';
+      for (let i = 0; i < qs.length; i++) {
+        const val = step.answers[i];
+        let cls = "";
+        if (i === step.queryIdx) cls = "current";
+        if (val === -1) cls += " unreach";
+        else if (val != null && (step.queryDone && i === step.queryIdx || step.isDone)) cls += " final";
+        else if (val != null) cls += " updated";
+        html += "<tr><td>" + i + "</td><td>" + qs[i][0] + "/" + qs[i][1] +
+          '</td><td class="' + cls.trim() + '">' + (val == null ? "…" : fmt(val)) + "</td></tr>";
+      }
+      html += "</table>";
+      wrap.innerHTML = html;
+    }
+
+    function renderDfsState(step) {
+      const el = document.getElementById("dfsState");
+      const visitedEl = document.getElementById("visitedList");
+      const pathEl = document.getElementById("pathList");
+      if (!step) {
+        el.textContent = "—";
+        visitedEl.innerHTML = "—";
+        pathEl.innerHTML = "—";
+        return;
+      }
+
+      const bits = [];
+      if (step.queryIdx != null) bits.push("query[" + step.queryIdx + "]");
+      if (step.current) bits.push("cur=" + step.current);
+      if (step.target) bits.push("target=" + step.target);
+      if (step.product != null) bits.push("product=" + fmt(step.product));
+      el.textContent = bits.length ? bits.join("  ·  ") : "—";
+
+      if (!step.visited || !step.visited.length) {
+        visitedEl.innerHTML = '<span style="color:#484f58">(none)</span>';
+      } else {
+        visitedEl.innerHTML = step.visited.map(v =>
+          '<span class="chip visited">' + v + "</span>"
+        ).join("");
+      }
+
+      if (!step.path || !step.path.length) {
+        pathEl.innerHTML = '<span style="color:#484f58">(none)</span>';
+      } else {
+        pathEl.innerHTML = step.path.map((p, i) =>
+          '<span class="chip path">' + p + "</span>" +
+          (i < step.path.length - 1 ? '<span style="color:#484f58">→</span>' : "")
+        ).join("");
+        if (step.product != null) {
+          pathEl.innerHTML += ' <span class="chip ok">= ' + fmt(step.product) + "</span>";
+        }
+      }
+    }
+
+    function renderCode(line) {
+      document.getElementById("codeBlock").innerHTML = CODE.map(row => {
+        const cls = row.n === line ? "code-line active" : "code-line";
+        return '<span class="' + cls + '">' + (row.t || " ") + "</span>";
+      }).join("\n");
+    }
+
+    function renderStep() {
+      const step = stepIndex > 0 ? steps[stepIndex - 1] : null;
+
+      document.getElementById("stepNum").textContent = stepIndex;
+      document.getElementById("totalSteps").textContent = steps.length;
+      document.getElementById("phaseLabel").textContent = step ? step.phase : "—";
+      document.getElementById("finalAns").textContent =
+        step && step.answer ? "[" + step.answer.join(", ") + "]" :
+        (step && step.answers.some(a => a != null)
+          ? "[" + step.answers.map(a => a == null ? "…" : fmt(a)).join(", ") + "]"
+          : "—");
+      document.getElementById("phaseBar").style.width =
+        steps.length ? (stepIndex / steps.length * 100) + "%" : "0%";
+
+      if (!step) {
+        document.getElementById("explainBox").innerHTML =
+          "<h3>Ready</h3><p>Click <strong>Next step</strong>.</p>";
+        renderCode(-1);
+        renderGraph(null);
+        renderAnsTable(null);
+        renderDfsState(null);
+        return;
+      }
+
+      renderCode(step.line);
+
+      let badge = "";
+      if (step.phase === "build" || step.phase === "intro") badge = '<span class="badge build">SETUP</span>';
+      if (step.phase === "query") badge = '<span class="badge query">QUERY</span>';
+      if (step.phase === "dfs") badge = '<span class="badge dfs">DFS</span>';
+      if (step.phase === "skip") badge = '<span class="badge skip">MISS</span>';
+      if (step.phase === "found") badge = '<span class="badge found">HIT</span>';
+      if (step.isDone) badge += '<span class="badge done">ANSWER</span>';
+
+      let formula = "";
+      if (step.product != null && step.path && step.path.length > 1) {
+        formula = "<div class=\"formula\">" + step.path.join(" → ") + "  ⇒  product = " + fmt(step.product) + "</div>";
+      } else if (step.answer) {
+        formula = "<div class=\"formula\">return [" + step.answer.join(", ") + "];</div>";
+      } else if (step.queryDone && step.answers[step.queryIdx] != null) {
+        formula = "<div class=\"formula\">ans[" + step.queryIdx + "] = " + fmt(step.answers[step.queryIdx]) + ";</div>";
+      }
+
+      document.getElementById("explainBox").innerHTML =
+        "<h3>" + step.title + badge + "</h3>" +
+        "<p>" + step.text + "</p>" +
+        "<div class=\"why\"><strong>Why:</strong> " + step.why + "</div>" +
+        formula;
+
+      renderGraph(step);
+      renderAnsTable(step);
+      renderDfsState(step);
+    }
+
+    function rebuildLog(upTo) {
+      const logEl = document.getElementById("log");
+      logEl.textContent = "";
+      for (let i = 1; i <= upTo; i++) {
+        const s = steps[i - 1];
+        logEl.textContent += (i > 1 ? "\n" : "") + "Step " + i + ": [" + s.phase + "] " + s.title;
+      }
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function reset() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        document.getElementById("autoBtn").textContent = "Auto play";
+      }
+      const preset = document.getElementById("preset").value;
+      if (preset !== "custom" && PRESETS[preset]) {
+        const p = PRESETS[preset];
+        document.getElementById("eqInput").value = eqsToText(p.eqs);
+        document.getElementById("queryInput").value = queriesToText(p.queries);
+      }
+      const eqs = parseEqs(document.getElementById("eqInput").value);
+      const queries = parseQueries(document.getElementById("queryInput").value);
+      if (!eqs.length || !queries.length) {
+        alert("Need at least one equation and one query.");
+        return;
+      }
+      steps = buildSteps(eqs, queries);
+      stepIndex = 0;
+      document.getElementById("log").textContent = "";
+      renderStep();
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", reset);
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      if (stepIndex < steps.length) { stepIndex++; renderStep(); rebuildLog(stepIndex); }
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (stepIndex > 0) { stepIndex--; renderStep(); rebuildLog(stepIndex); }
+    });
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      if (autoTimer) {
+        clearInterval(autoTimer); autoTimer = null;
+        document.getElementById("autoBtn").textContent = "Auto play";
+        return;
+      }
+      document.getElementById("autoBtn").textContent = "Stop";
+      autoTimer = setInterval(() => {
+        if (stepIndex >= steps.length) {
+          clearInterval(autoTimer); autoTimer = null;
+          document.getElementById("autoBtn").textContent = "Auto play";
+          return;
+        }
+        stepIndex++;
+        renderStep();
+        rebuildLog(stepIndex);
+      }, 850);
+    });
+    document.getElementById("preset").addEventListener("change", () => {
+      const p = document.getElementById("preset").value;
+      if (p !== "custom" && PRESETS[p]) reset();
+    });
+
+    reset();
+  </script>
+</body>
+</html>

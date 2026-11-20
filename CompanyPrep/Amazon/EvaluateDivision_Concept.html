@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LC 399 — Evaluate Division · Concept (no code)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e6edf3;
+      padding: 24px;
+      line-height: 1.55;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .subtitle { color: #8b949e; margin-bottom: 20px; max-width: 920px; }
+    .panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { font-size: 1rem; margin-bottom: 12px; color: #58a6ff; }
+    .panel h3 { font-size: 0.92rem; margin: 14px 0 8px; color: #f0883e; }
+    p, li { font-size: 0.9rem; color: #c9d1d9; }
+    ul { padding-left: 18px; margin-bottom: 10px; }
+    li { margin-bottom: 6px; }
+    .formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+      color: #3fb950;
+    }
+    .formula.dim { color: #8b949e; }
+    .warn {
+      background: #2d1f12;
+      border: 1px solid #f0883e;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #f0883e;
+      margin-bottom: 16px;
+    }
+    .ok {
+      background: #122117;
+      border: 1px solid #3fb950;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #3fb950;
+      margin: 10px 0;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    select, button {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button.primary { background: #238636; border: none; color: #fff; }
+    button.secondary { background: #21262d; }
+    .meta { font-size: 0.82rem; color: #8b949e; margin: 8px 0; }
+    .meta strong { color: #e6edf3; }
+    .phase-bar { height: 6px; border-radius: 3px; background: #21262d; margin: 8px 0 14px; overflow: hidden; }
+    .phase-bar-fill { height: 100%; background: #58a6ff; transition: width 0.2s; }
+    .explain {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 14px;
+      min-height: 120px;
+    }
+    .explain h3 { font-size: 0.95rem; color: #f0883e; margin: 0 0 8px; }
+    .explain .why { color: #8b949e; font-size: 0.84rem; border-left: 3px solid #30363d; padding-left: 10px; margin-top: 8px; }
+    .layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+    @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+    .graph-svg { width: 100%; max-width: 560px; display: block; margin: 0 auto; }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+    .table th, .table td {
+      border: 1px solid #30363d;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .table th { color: #8b949e; background: #0d1117; }
+    .table tr.active td { background: #1f1229; color: #d2a8ff; }
+    .table td.ok { color: #3fb950; }
+    .table td.bad { color: #f85149; }
+    .chip {
+      display: inline-block;
+      background: #21262d;
+      border: 1px solid #30363d;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      margin: 2px;
+    }
+    .chip.green { border-color: #3fb950; color: #3fb950; }
+    .chip.orange { border-color: #f0883e; color: #f0883e; }
+    .chip.blue { border-color: #58a6ff; color: #58a6ff; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+    .card {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .card strong { color: #58a6ff; display: block; margin-bottom: 6px; font-size: 0.85rem; }
+    .muted { color: #8b949e; font-size: 0.84rem; }
+    .cancel {
+      display: inline-block;
+      text-decoration: line-through;
+      color: #f85149;
+      padding: 0 2px;
+    }
+  </style>
+</head>
+<body>
+  <h1>LC 399 — Evaluate Division</h1>
+  <p class="subtitle">
+    Concept walkthrough only — no code. Understand <em>why</em> multiplying edge weights gives the answer,
+    how every ratio derives from others, and how a working example unfolds query by query.
+  </p>
+
+  <div class="warn">
+    <strong>One idea:</strong> each known ratio is a directed edge. Walking a path multiplies ratios.
+    That works because middle variables cancel: (A/B)×(B/C) = A/C.
+  </div>
+
+  <!-- ========== MATH ========== -->
+  <div class="panel">
+    <h2>1. The algebra — how every value is found</h2>
+
+    <h3>Given</h3>
+    <div class="formula">A / B = 2 &nbsp;&nbsp;|&nbsp;&nbsp; B / C = 3</div>
+
+    <div class="grid2">
+      <div class="card">
+        <strong>Direct: A / C</strong>
+        <div class="formula">
+          (A/B) × (B/C) = A/C<br/>
+          2 × 3 = <span style="color:#3fb950">6</span>
+        </div>
+        <p class="muted">
+          Write it out:
+          <span class="chip">A/<span class="cancel">B</span></span> ×
+          <span class="chip"><span class="cancel">B</span>/C</span> →
+          <span class="chip green">A/C</span>
+        </p>
+        <p class="muted" style="margin-top:8px">The middle B cancels. This is why graph path product works.</p>
+      </div>
+
+      <div class="card">
+        <strong>Inverse: B / A</strong>
+        <div class="formula">
+          B / A = 1 / (A / B)<br/>
+          1 / 2 = <span style="color:#3fb950">0.5</span>
+        </div>
+        <p class="muted">Every edge gets a reverse edge with reciprocal weight. Knowing A→B also gives B→A.</p>
+      </div>
+
+      <div class="card">
+        <strong>Longer chain: A / C via B</strong>
+        <div class="formula">
+          A → B → C<br/>
+          product = 2 × 3 = 6
+        </div>
+        <p class="muted">Same as A/C above. Path length does not matter — product of all edge weights does.</p>
+      </div>
+
+      <div class="card">
+        <strong>Reverse chain: C / A</strong>
+        <div class="formula">
+          C → B → A<br/>
+          (C/B)×(B/A) = (1/3)×(1/2) = <span style="color:#3fb950">1/6</span>
+        </div>
+        <p class="muted">Or simply 1 / (A/C) = 1/6. Same answer.</p>
+      </div>
+
+      <div class="card">
+        <strong>Self: A / A</strong>
+        <div class="formula">A / A = 1</div>
+        <p class="muted">Only if A exists in the graph. Unknown variable X → X/X = <span style="color:#f85149">-1</span>.</p>
+      </div>
+
+      <div class="card">
+        <strong>Missing / disconnected</strong>
+        <div class="formula dim">A / E → no path → -1</div>
+        <p class="muted">E never seen, or A and E in different components → cannot evaluate.</p>
+      </div>
+    </div>
+
+    <h3>General rule for “other” values</h3>
+    <table class="table">
+      <tr><th>Want</th><th>How to get it</th><th>Using our example</th></tr>
+      <tr><td>A / B</td><td>given edge (or path product)</td><td>2</td></tr>
+      <tr><td>B / A</td><td>reciprocal of A/B</td><td>1/2 = 0.5</td></tr>
+      <tr><td>B / C</td><td>given edge</td><td>3</td></tr>
+      <tr><td>C / B</td><td>reciprocal of B/C</td><td>1/3</td></tr>
+      <tr><td>A / C</td><td>(A/B)×(B/C)</td><td>2×3 = 6</td></tr>
+      <tr><td>C / A</td><td>(C/B)×(B/A) or 1/(A/C)</td><td>1/6</td></tr>
+      <tr><td>A / A</td><td>identity if A known</td><td>1</td></tr>
+      <tr><td>A / E</td><td>no edge / no path</td><td>-1</td></tr>
+    </table>
+
+    <div class="ok" style="margin-top:12px">
+      Currency version: USD/EUR = 0.92 and EUR/JPY = 160 ⇒ USD/JPY = 0.92 × 160.
+      Same math — currencies are nodes, rates are edge weights.
+    </div>
+  </div>
+
+  <!-- ========== WORKING EXAMPLE ========== -->
+  <div class="panel">
+    <h2>2. Working example — step through (no code)</h2>
+    <p class="muted" style="margin-bottom:10px">
+      Equations: <span class="chip">A/B = 2</span> <span class="chip">B/C = 3</span>
+      &nbsp;→&nbsp; Queries: A/C, B/A, A/E, A/A, X/X
+    </p>
+
+    <div class="controls">
+      <label>Scenario:
+        <select id="preset">
+          <option value="lc" selected>LC sample (A,B,C)</option>
+          <option value="currency">Currency USD / EUR / JPY</option>
+          <option value="disconnect">Disconnected A-B and C-D</option>
+        </select>
+      </label>
+      <button class="primary" id="stepBtn">Next step</button>
+      <button class="secondary" id="prevBtn">Prev</button>
+      <button class="secondary" id="resetBtn">Reset</button>
+      <button class="secondary" id="autoBtn">Auto play</button>
+    </div>
+    <div class="meta">
+      Step <strong id="stepNum">0</strong> / <strong id="totalSteps">0</strong>
+      &nbsp;|&nbsp; <strong id="phaseLabel">—</strong>
+    </div>
+    <div class="phase-bar"><div class="phase-bar-fill" id="phaseBar" style="width:0%"></div></div>
+
+    <div class="layout">
+      <div>
+        <svg class="graph-svg" id="graphSvg" viewBox="0 0 520 280"></svg>
+        <div class="explain" id="explainBox" style="margin-top:12px">
+          <h3>Ready</h3>
+          <p>Click <strong>Next step</strong> to watch the example unfold.</p>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-top:0;color:#58a6ff">Known edges</h3>
+        <div id="edgeList" class="muted">—</div>
+        <h3 style="color:#58a6ff">Path / product</h3>
+        <div id="pathBox" class="muted">—</div>
+        <h3 style="color:#58a6ff">Query answers</h3>
+        <div id="ansWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3. Mental checklist for interviews</h2>
+    <ul>
+      <li>Draw nodes for every variable/currency that appears.</li>
+      <li>For each equation X/Y = v, draw <strong>both</strong> directions: X→Y (v) and Y→X (1/v).</li>
+      <li>Query start/end: walk any path; <strong>multiply</strong> weights (do not add).</li>
+      <li>If start == end and node exists → 1. If node unknown → -1.</li>
+      <li>If no path between two known nodes → -1 (different components).</li>
+    </ul>
+    <p class="muted">
+      For coding practice with line-by-line Java, open
+      <code>EvaluateDivision_CodeSteps.html</code>.
+    </p>
+  </div>
+
+  <script>
+    const PRESETS = {
+      lc: {
+        eqs: [["A","B",2],["B","C",3]],
+        queries: [["A","C"],["B","A"],["A","E"],["A","A"],["X","X"]],
+      },
+      currency: {
+        eqs: [["USD","EUR",0.92],["EUR","JPY",160]],
+        queries: [["USD","JPY"],["JPY","USD"],["USD","USD"],["GBP","USD"]],
+      },
+      disconnect: {
+        eqs: [["A","B",2],["C","D",3]],
+        queries: [["A","B"],["A","C"],["C","D"],["B","D"]],
+      },
+    };
+
+    let steps = [];
+    let stepIndex = 0;
+    let autoTimer = null;
+
+    function fmt(n) {
+      if (n == null) return "—";
+      if (n === -1) return "-1";
+      return String(Number(n.toPrecision(6)));
+    }
+
+    function buildSteps(eqs, queries) {
+      const out = [];
+      const graph = {};
+      const edges = [];
+      const answers = queries.map(() => null);
+
+      function snap(p) {
+        return {
+          nodes: Object.keys(graph).sort(),
+          edges: edges.map(e => [...e]),
+          answers: answers.slice(),
+          ...p,
+        };
+      }
+
+      out.push(snap({
+        phase: "idea",
+        title: "What we are doing",
+        text: "Turn every known ratio into a two-way weighted link. Then each query is: find a path and multiply the numbers on the arrows.",
+        why: "Multiplication cancels intermediate variables — same as chaining exchange rates.",
+        current: null, target: null, path: [], product: null, active: null, qi: null,
+      }));
+
+      for (const [a, b, v] of eqs) {
+        if (!graph[a]) graph[a] = {};
+        if (!graph[b]) graph[b] = {};
+        graph[a][b] = v;
+        graph[b][a] = 1 / v;
+        edges.push([a, b, v], [b, a, 1 / v]);
+        out.push(snap({
+          phase: "build",
+          title: "Learn " + a + " / " + b + " = " + fmt(v),
+          text: "Add arrow " + a + " → " + b + " labeled " + fmt(v) + ", and reverse " + b + " → " + a + " labeled " + fmt(1 / v) + ".",
+          why: "Inverse always exists: if A is twice B, then B is half of A.",
+          current: a, target: b, path: [], product: null, active: [a, b], qi: null,
+        }));
+      }
+
+      out.push(snap({
+        phase: "build",
+        title: "Map is ready",
+        text: "All known ratios are on the graph. Now answer each query by walking and multiplying.",
+        why: "No new algebra — just path products.",
+        current: null, target: null, path: [], product: null, active: null, qi: null,
+      }));
+
+      for (let qi = 0; qi < queries.length; qi++) {
+        const [s, t] = queries[qi];
+        out.push(snap({
+          phase: "query",
+          title: "Ask: " + s + " / " + t + " = ?",
+          text: "Need a chain from " + s + " to " + t + ". Product of arrow labels = answer.",
+          why: "Each hop multiplies one more ratio; middles cancel.",
+          current: s, target: t, path: [], product: null, active: null, qi,
+        }));
+
+        if (!graph[s] || !graph[t]) {
+          answers[qi] = -1;
+          out.push(snap({
+            phase: "miss",
+            title: "Cannot answer → -1",
+            text: (!graph[s] ? s : t) + " never appeared. We have no node for it.",
+            why: "Even X/X is -1 if X is unknown — identity only applies to known variables.",
+            current: s, target: t, path: [], product: null, active: null, qi, done: true,
+          }));
+          continue;
+        }
+
+        if (s === t) {
+          answers[qi] = 1;
+          out.push(snap({
+            phase: "hit",
+            title: "Same known node → 1",
+            text: s + " / " + s + " = 1 because " + s + " exists on the map.",
+            why: "Anything divided by itself is 1.",
+            current: s, target: t, path: [s], product: 1, active: null, qi, done: true,
+          }));
+          continue;
+        }
+
+        // BFS for a path (conceptually clearer for display)
+        const prev = {};
+        const q = [s];
+        const seen = new Set([s]);
+        let found = false;
+        while (q.length) {
+          const u = q.shift();
+          if (u === t) { found = true; break; }
+          for (const v of Object.keys(graph[u] || {}).sort()) {
+            if (seen.has(v)) continue;
+            seen.add(v);
+            prev[v] = u;
+            q.push(v);
+            out.push(snap({
+              phase: "walk",
+              title: "Try " + u + " → " + v,
+              text: "Follow arrow labeled " + fmt(graph[u][v]) + ". Multiply this into the running product when we finish the path.",
+              why: "Exploring neighbors until we reach the target (or run out).",
+              current: v, target: t, path: rebuildPath(prev, s, v), product: null, active: [u, v], qi,
+            }));
+          }
+        }
+
+        if (!found) {
+          answers[qi] = -1;
+          out.push(snap({
+            phase: "miss",
+            title: "No path → -1",
+            text: s + " and " + t + " both exist but cannot reach each other.",
+            why: "Different connected components — like two separate currency markets with no shared rate.",
+            current: s, target: t, path: [], product: null, active: null, qi, done: true,
+          }));
+          continue;
+        }
+
+        const path = rebuildPath(prev, s, t);
+        let prod = 1;
+        const parts = [];
+        for (let i = 0; i < path.length - 1; i++) {
+          const w = graph[path[i]][path[i + 1]];
+          prod *= w;
+          parts.push(fmt(w));
+        }
+        answers[qi] = prod;
+
+        out.push(snap({
+          phase: "hit",
+          title: "Path found: " + path.join(" → "),
+          text: "Multiply labels: " + parts.join(" × ") + " = " + fmt(prod) + ". So " + s + "/" + t + " = " + fmt(prod) + ".",
+          why: "Cancel middles: each factor is (node_i / node_{i+1}); telescoping product is start/end.",
+          current: t, target: t, path, product: prod, active: null, qi, done: true,
+        }));
+      }
+
+      out.push(snap({
+        phase: "done",
+        title: "All queries answered",
+        text: "Final answers: [" + answers.map(fmt).join(", ") + "]",
+        why: "Same procedure every time: build two-way map → path product (or -1).",
+        current: null, target: null, path: [], product: null, active: null, qi: null, final: true,
+      }));
+
+      return out;
+    }
+
+    function rebuildPath(prev, s, t) {
+      const path = [t];
+      let cur = t;
+      while (cur !== s) {
+        cur = prev[cur];
+        if (cur == null) return [s];
+        path.push(cur);
+      }
+      return path.reverse();
+    }
+
+    function nodePos(nodes) {
+      const cx = 260, cy = 140, r = 100;
+      const pos = {};
+      const n = Math.max(nodes.length, 1);
+      nodes.forEach((name, i) => {
+        const a = (2 * Math.PI * i) / n - Math.PI / 2;
+        pos[name] = { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+      });
+      return pos;
+    }
+
+    function renderGraph(step) {
+      const svg = document.getElementById("graphSvg");
+      if (!step || !step.nodes.length) {
+        svg.innerHTML = '<text x="260" y="140" fill="#484f58" text-anchor="middle" font-family="monospace">empty</text>';
+        return;
+      }
+      const pos = nodePos(step.nodes);
+      let html = '<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8b949e"/></marker><marker id="arrA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#d2a8ff"/></marker></defs>';
+
+      for (const [u, v, w] of step.edges) {
+        const p1 = pos[u], p2 = pos[v];
+        if (!p1 || !p2) continue;
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        const px = -uy * 8, py = ux * 8;
+        const x1 = p1.x + ux * 28 + px, y1 = p1.y + uy * 28 + py;
+        const x2 = p2.x - ux * 28 + px, y2 = p2.y - uy * 28 + py;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const active = step.active && step.active[0] === u && step.active[1] === v;
+        const onPath = step.path && step.path.includes(u) && step.path.includes(v) &&
+          Math.abs(step.path.indexOf(u) - step.path.indexOf(v)) === 1;
+        const color = active ? "#d2a8ff" : onPath ? "#3fb950" : "#30363d";
+        html += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+          '" stroke="' + color + '" stroke-width="' + (active || onPath ? 2.5 : 1.5) +
+          '" marker-end="url(#' + (active ? "arrA" : "arr") + ')"/>';
+        html += '<text x="' + mx + '" y="' + (my - 4) + '" fill="' + (active ? "#d2a8ff" : "#8b949e") +
+          '" font-size="11" text-anchor="middle" font-family="monospace">' + fmt(w) + "</text>";
+      }
+
+      for (const name of step.nodes) {
+        const p = pos[name];
+        const isCur = name === step.current;
+        const isT = name === step.target;
+        const onPath = step.path && step.path.includes(name);
+        let fill = "#161b22", stroke = "#30363d", sw = 2;
+        if (onPath) { fill = "#122117"; stroke = "#3fb950"; }
+        if (isT) { stroke = "#f0883e"; sw = 3; }
+        if (isCur) { fill = "#1c2128"; stroke = "#58a6ff"; sw = 3; }
+        html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="26" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+        html += '<text x="' + p.x + '" y="' + (p.y + 5) + '" fill="#e6edf3" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">' + name + "</text>";
+      }
+      svg.innerHTML = html;
+    }
+
+    function renderSide(step) {
+      const edgeList = document.getElementById("edgeList");
+      const pathBox = document.getElementById("pathBox");
+      const ansWrap = document.getElementById("ansWrap");
+
+      if (!step) {
+        edgeList.textContent = "—";
+        pathBox.textContent = "—";
+        ansWrap.innerHTML = "";
+        return;
+      }
+
+      if (!step.edges.length) edgeList.innerHTML = '<span class="muted">none yet</span>';
+      else {
+        const seen = new Set();
+        edgeList.innerHTML = step.edges.map(([u, v, w]) => {
+          const k = u + ">" + v;
+          if (seen.has(k)) return "";
+          seen.add(k);
+          const active = step.active && step.active[0] === u && step.active[1] === v;
+          return '<span class="chip ' + (active ? "blue" : "") + '">' + u + "→" + v + " = " + fmt(w) + "</span>";
+        }).join("");
+      }
+
+      if (!step.path || !step.path.length) {
+        pathBox.innerHTML = '<span class="muted">no path yet</span>';
+      } else {
+        pathBox.innerHTML = step.path.map(p => '<span class="chip green">' + p + "</span>").join(" → ");
+        if (step.product != null) {
+          pathBox.innerHTML += ' <span class="chip orange">product = ' + fmt(step.product) + "</span>";
+        }
+      }
+
+      const preset = document.getElementById("preset").value;
+      const qs = PRESETS[preset].queries;
+      let html = '<table class="table"><tr><th>#</th><th>query</th><th>answer</th></tr>';
+      qs.forEach((q, i) => {
+        const val = step.answers[i];
+        const cls = i === step.qi ? "active" : "";
+        const tdCls = val === -1 ? "bad" : (val != null ? "ok" : "");
+        html += '<tr class="' + cls + '"><td>' + i + "</td><td>" + q[0] + "/" + q[1] +
+          '</td><td class="' + tdCls + '">' + (val == null ? "…" : fmt(val)) + "</td></tr>";
+      });
+      html += "</table>";
+      ansWrap.innerHTML = html;
+    }
+
+    function render() {
+      const step = stepIndex > 0 ? steps[stepIndex - 1] : null;
+      document.getElementById("stepNum").textContent = stepIndex;
+      document.getElementById("totalSteps").textContent = steps.length;
+      document.getElementById("phaseLabel").textContent = step ? step.phase : "—";
+      document.getElementById("phaseBar").style.width =
+        steps.length ? (stepIndex / steps.length * 100) + "%" : "0%";
+
+      if (!step) {
+        document.getElementById("explainBox").innerHTML =
+          "<h3>Ready</h3><p>Click <strong>Next step</strong> to watch the example unfold.</p>";
+        renderGraph(null);
+        renderSide(null);
+        return;
+      }
+
+      document.getElementById("explainBox").innerHTML =
+        "<h3>" + step.title + "</h3><p>" + step.text + "</p>" +
+        '<div class="why"><strong>Why:</strong> ' + step.why + "</div>" +
+        (step.product != null && step.path && step.path.length > 1
+          ? '<div class="formula" style="margin-top:10px">' + step.path.join(" → ") + " ⇒ " + fmt(step.product) + "</div>"
+          : "");
+
+      renderGraph(step);
+      renderSide(step);
+    }
+
+    function reset() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; document.getElementById("autoBtn").textContent = "Auto play"; }
+      const p = PRESETS[document.getElementById("preset").value];
+      steps = buildSteps(p.eqs, p.queries);
+      stepIndex = 0;
+      render();
+    }
+
+    document.getElementById("resetBtn").onclick = reset;
+    document.getElementById("preset").onchange = reset;
+    document.getElementById("stepBtn").onclick = () => {
+      if (stepIndex < steps.length) { stepIndex++; render(); }
+    };
+    document.getElementById("prevBtn").onclick = () => {
+      if (stepIndex > 0) { stepIndex--; render(); }
+    };
+    document.getElementById("autoBtn").onclick = () => {
+      if (autoTimer) {
+        clearInterval(autoTimer); autoTimer = null;
+        document.getElementById("autoBtn").textContent = "Auto play";
+        return;
+      }
+      document.getElementById("autoBtn").textContent = "Stop";
+      autoTimer = setInterval(() => {
+        if (stepIndex >= steps.length) {
+          clearInterval(autoTimer); autoTimer = null;
+          document.getElementById("autoBtn").textContent = "Auto play";
+          return;
+        }
+        stepIndex++;
+        render();
+      }, 900);
+    };
+
+    reset();
+  </script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LC 1568 — Minimum Days to Disconnect Island</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e6edf3;
+      padding: 24px;
+      line-height: 1.55;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .subtitle { color: #8b949e; margin-bottom: 20px; max-width: 960px; }
+    .panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { font-size: 1rem; margin-bottom: 12px; color: #58a6ff; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, textarea {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+    }
+    textarea { width: 100%; min-height: 72px; resize: vertical; }
+    button {
+      background: #238636;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button.secondary { background: #21262d; border: 1px solid #30363d; }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+    pre.code {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.72rem;
+      overflow-x: auto;
+      line-height: 1.42;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+    .code-line { display: block; padding: 1px 6px; border-radius: 3px; white-space: pre; }
+    .code-line.active { background: #2d1f12; border-left: 3px solid #f0883e; }
+    .kw { color: #ff7b72; }
+    .fn { color: #d2a8ff; }
+    .cm { color: #8b949e; }
+    .num { color: #79c0ff; }
+    .explain {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 14px;
+      min-height: 140px;
+    }
+    .explain h3 { font-size: 0.9rem; color: #f0883e; margin-bottom: 8px; }
+    .explain p { font-size: 0.88rem; color: #c9d1d9; margin-bottom: 8px; }
+    .explain .why { color: #8b949e; font-size: 0.84rem; border-left: 3px solid #30363d; padding-left: 10px; }
+    .explain .formula {
+      font-family: ui-monospace, monospace;
+      background: #161b22;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #f85149;
+    }
+    .meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: #8b949e; margin: 8px 0; }
+    .meta strong { color: #e6edf3; }
+    .grid-wrap { overflow-x: auto; margin: 12px 0; }
+    .grid-table { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
+    .grid-table td {
+      width: 44px; height: 44px;
+      text-align: center; vertical-align: middle;
+      border: 2px solid #30363d;
+      border-radius: 6px;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+      position: relative;
+    }
+    .grid-table td .coord {
+      position: absolute; top: 2px; left: 4px;
+      font-size: 0.55rem; color: #8b949e; font-weight: 400;
+    }
+    .grid-table td.water { background: #0d1117; color: #484f58; }
+    .grid-table td.land { background: #122117; color: #3fb950; border-color: #3fb950; }
+    .grid-table td.removed { background: #2d1214; color: #f85149; border-color: #f85149; }
+    .grid-table td.trying { box-shadow: 0 0 0 2px #f0883e; }
+    .grid-table td.header { border: none; background: transparent; color: #8b949e; font-size: 0.7rem; height: 24px; }
+    .side-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 800px) { .side-panels { grid-template-columns: 1fr; } }
+    .info-box {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.82rem;
+    }
+    .info-box h4 { color: #58a6ff; font-size: 0.82rem; margin-bottom: 6px; }
+    .log {
+      font-family: ui-monospace, monospace;
+      font-size: 0.76rem;
+      background: #0d1117;
+      padding: 10px;
+      border-radius: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #8b949e;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      margin-left: 6px;
+    }
+    .badge.check { background: #1c2128; color: #58a6ff; border: 1px solid #58a6ff; }
+    .badge.try1 { background: #2d1f12; color: #f0883e; border: 1px solid #f0883e; }
+    .badge.try2 { background: #1f1229; color: #d2a8ff; border: 1px solid #d2a8ff; }
+    .badge.done { background: #122117; color: #3fb950; border: 1px solid #3fb950; }
+    .phase-bar { height: 6px; border-radius: 3px; background: #21262d; margin: 8px 0; overflow: hidden; }
+    .phase-bar-fill { height: 100%; background: #f85149; transition: width 0.2s; }
+    .warn {
+      background: #2d1f12;
+      border: 1px solid #f0883e;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #f0883e;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>LC 1568 — Minimum Number of Days to Disconnect Island</h1>
+  <p class="subtitle">
+    Flood one land cell per day (<code>1 → 0</code>). Find minimum days until the grid is <strong>no longer exactly one island</strong>.
+    Step through checks, removals, and <code>countIslands</code> — including why we count on a <strong>copy</strong>.
+  </p>
+
+  <div class="warn">
+    <strong>Key bug to avoid:</strong> <code>countIslands</code> must DFS on a <em>copy</em> of the grid.
+    If DFS sinks the real grid, every check after the first destroys your data → you always get <code>return 2</code>.
+  </div>
+
+  <div class="panel">
+    <h2>Controls</h2>
+    <div class="controls">
+      <label>Preset:
+        <select id="preset">
+          <option value="custom">Custom</option>
+          <option value="user" selected>Your example → ans 1</option>
+          <option value="block">2×2 block [[1,1],[1,1]] → ans 2</option>
+          <option value="disc">Already split → ans 0</option>
+          <option value="spine">Spine grid → ans 1</option>
+        </select>
+      </label>
+      <button id="resetBtn">Reset</button>
+      <button id="stepBtn">Next step</button>
+      <button id="prevBtn" class="secondary">Prev step</button>
+      <button id="autoBtn" class="secondary">Auto play</button>
+    </div>
+    <div style="margin-top:10px">
+      <label>Grid (rows of 0/1):</label>
+      <textarea id="gridInput">0,1,1,0
+1,1,1,0
+1,1,0,0
+0,0,0,0</textarea>
+    </div>
+    <div class="meta">
+      Step <strong id="stepNum">0</strong> / <strong id="totalSteps">0</strong>
+      &nbsp;|&nbsp; Phase: <strong id="phaseLabel">—</strong>
+      &nbsp;|&nbsp; Island count: <strong id="islandCount">—</strong>
+      &nbsp;|&nbsp; Answer: <strong id="finalAns">—</strong>
+    </div>
+    <div class="phase-bar"><div class="phase-bar-fill" id="phaseBar" style="width:0%"></div></div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>Code (MinimumNumberOfDaysToDisconnectIsland.java)</h2>
+      <pre class="code" id="codeBlock"></pre>
+    </div>
+    <div class="panel">
+      <h2>What is happening now?</h2>
+      <div class="explain" id="explainBox">
+        <h3>Ready</h3>
+        <p>Click <strong>Next step</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Grid visualization</h2>
+    <div class="grid-wrap" id="gridWrap"></div>
+    <div class="side-panels">
+      <div class="info-box">
+        <h4>Removal trial</h4>
+        <div id="trialInfo">—</div>
+      </div>
+      <div class="info-box">
+        <h4>Return decision</h4>
+        <div id="returnInfo">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Step log</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <script>
+    const CODE = [
+      { n: 1,  t: '<span class="kw">public static int</span> <span class="fn">minDaysToDisconnectIsland</span>(<span class="kw">int</span>[][] grid) {' },
+      { n: 2,  t: '    <span class="kw">if</span> (<span class="fn">countIslands</span>(grid) != <span class="num">1</span>) <span class="kw">return</span> <span class="num">0</span>;  <span class="cm">// already disconnected</span>' },
+      { n: 3,  t: '    <span class="cm">// ── Try 1 removal (1 day) ──</span>' },
+      { n: 4,  t: '    <span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">0</span>; r &lt; grid.length; r++) {' },
+      { n: 5,  t: '        <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">0</span>; c &lt; grid[<span class="num">0</span>].length; c++) {' },
+      { n: 6,  t: '            <span class="kw">if</span> (grid[r][c] == <span class="num">0</span>) <span class="kw">continue</span>;' },
+      { n: 7,  t: '            grid[r][c] = <span class="num">0</span>;  <span class="cm">// flood this land cell</span>' },
+      { n: 8,  t: '            <span class="kw">if</span> (<span class="fn">countIslands</span>(grid) != <span class="num">1</span>) {' },
+      { n: 9,  t: '                grid[r][c] = <span class="num">1</span>;  <span class="cm">// restore</span>' },
+      { n: 10, t: '                <span class="kw">return</span> <span class="num">1</span>;' },
+      { n: 11, t: '            }' },
+      { n: 12, t: '            grid[r][c] = <span class="num">1</span>;' },
+      { n: 13, t: '        }' },
+      { n: 14, t: '    }' },
+      { n: 15, t: '    <span class="cm">// ── Try 2 removals (2 days) ──</span>' },
+      { n: 16, t: '    <span class="kw">for</span> (<span class="kw">int</span> r1...) <span class="kw">for</span> (<span class="kw">int</span> c1...) {' },
+      { n: 17, t: '        <span class="kw">if</span> (grid[r1][c1] == <span class="num">0</span>) <span class="kw">continue</span>;  <span class="cm">// r1,c1 not r,c!</span>' },
+      { n: 18, t: '        grid[r1][c1] = <span class="num">0</span>;' },
+      { n: 19, t: '        <span class="kw">for</span> (<span class="kw">int</span> r2...) <span class="kw">for</span> (<span class="kw">int</span> c2...) {' },
+      { n: 20, t: '            grid[r2][c2] = <span class="num">0</span>;' },
+      { n: 21, t: '            <span class="kw">if</span> (<span class="fn">countIslands</span>(grid) != <span class="num">1</span>) { restore; <span class="kw">return</span> <span class="num">2</span>; }' },
+      { n: 22, t: '        }' },
+      { n: 23, t: '    }' },
+      { n: 24, t: '    <span class="kw">return</span> <span class="num">2</span>;  <span class="cm">// 1-day never worked</span>' },
+      { n: 25, t: '}' },
+      { n: 26, t: '' },
+      { n: 27, t: '<span class="kw">public static int</span> <span class="fn">countIslands</span>(<span class="kw">int</span>[][] grid) {' },
+      { n: 28, t: '    <span class="kw">int</span>[][] copy = <span class="cm">/* copy grid */</span>;  <span class="cm">// MUST copy — don\'t sink real grid</span>' },
+      { n: 29, t: '    <span class="cm">// DFS on copy only</span>' },
+      { n: 30, t: '    <span class="kw">return</span> count;' },
+      { n: 31, t: '}' },
+    ];
+
+    const PRESETS = {
+      user: [[0,1,1,0],[1,1,1,0],[1,1,0,0],[0,0,0,0]],
+      block: [[1,1],[1,1]],
+      disc: [[1,0,1,0,1]],
+      spine: [[0,1,1,0],[0,1,0,0],[0,1,0,0],[0,1,0,0]],
+    };
+
+    let steps = [];
+    let stepIndex = 0;
+    let autoTimer = null;
+
+    function parseGrid(text) {
+      const rows = text.trim().split(/\n/).map(r => r.trim()).filter(Boolean);
+      return rows.map(r => r.split(/[,\s]+/).map(Number));
+    }
+
+    function gridToText(g) {
+      return g.map(r => r.join(",")).join("\n");
+    }
+
+    function cloneGrid(g) {
+      return g.map(r => [...r]);
+    }
+
+    function countIslands(grid) {
+      const copy = cloneGrid(grid);
+      const rows = copy.length, cols = copy[0].length;
+      let count = 0;
+      function dfs(r, c) {
+        if (r < 0 || c < 0 || r >= rows || c >= cols || copy[r][c] === 0) return;
+        copy[r][c] = 0;
+        dfs(r + 1, c); dfs(r - 1, c); dfs(r, c + 1); dfs(r, c - 1);
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (copy[r][c] === 1) { count++; dfs(r, c); }
+        }
+      }
+      return count;
+    }
+
+    function buildSteps(origGrid) {
+      const steps = [];
+      const grid = cloneGrid(origGrid);
+      const rows = grid.length, cols = grid[0].length;
+
+      const snap = (partial) => ({
+        grid: cloneGrid(grid),
+        origGrid: cloneGrid(origGrid),
+        removed: [],
+        trying: null,
+        rows, cols,
+        ...partial,
+      });
+
+      steps.push(snap({
+        line: 1, phase: "intro",
+        title: "Start minDaysToDisconnectIsland",
+        text: "Each day we flood one land cell (1→0). Return minimum days until island count ≠ 1.",
+        why: "Opposite of LC 827: there we ADD land; here we REMOVE land to break connectivity.",
+        islandCount: null,
+        answer: null,
+      }));
+
+      const initialCount = countIslands(grid);
+      steps.push(snap({
+        line: 2, phase: "check",
+        title: "Initial countIslands(grid)",
+        text: "countIslands = " + initialCount + ". " + (initialCount !== 1 ? "Already disconnected → return 0." : "Exactly 1 island → try removals."),
+        why: "countIslands copies the grid first, then DFS on the copy — your real grid stays intact.",
+        islandCount: initialCount,
+        answer: initialCount !== 1 ? 0 : null,
+      }));
+
+      if (initialCount !== 1) {
+        steps.push(snap({
+          line: 2, phase: "done",
+          title: "return 0",
+          text: "Grid already has " + initialCount + " islands. No flooding needed.",
+          why: "Disconnected means count ≠ 1 (0 islands or 2+ islands).",
+          islandCount: initialCount,
+          answer: 0,
+          isDone: true,
+        }));
+        return steps;
+      }
+
+      // Try 1 removal
+      steps.push(snap({
+        line: 3, phase: "try1",
+        title: "Phase 1 — try 1-day removal",
+        text: "Loop every land cell. Temporarily set grid[r][c]=0, count islands, restore if not disconnected.",
+        why: "If any single cell is an articulation point, answer is 1.",
+        islandCount: 1,
+      }));
+
+      let found1 = false;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (grid[r][c] === 0) continue;
+
+          steps.push(snap({
+            line: 7, phase: "try1",
+            title: "Try flood (" + r + "," + c + ")",
+            text: "Temporarily set grid[" + r + "][" + c + "] = 0 (flood this land).",
+            why: "Simulate 1 day of flooding at this cell.",
+            trying: [r, c],
+            removed: [[r, c]],
+            islandCount: null,
+          }));
+
+          grid[r][c] = 0;
+          const cnt = countIslands(grid);
+
+          steps.push(snap({
+            line: 8, phase: "try1",
+            title: "countIslands after 1 flood",
+            text: "After removing (" + r + "," + c + "): island count = " + cnt + ". " + (cnt !== 1 ? "Disconnected! ✓" : "Still 1 island — restore and try next."),
+            why: cnt !== 1 ? "count ≠ 1 means we successfully split (or removed all land)." : "This cell is not a critical bridge alone.",
+            trying: [r, c],
+            removed: [[r, c]],
+            islandCount: cnt,
+          }));
+
+          if (cnt !== 1) {
+            grid[r][c] = 1;
+            found1 = true;
+            steps.push(snap({
+              line: 10, phase: "done",
+              title: "return 1",
+              text: "Flooding (" + r + "," + c + ") alone disconnects the island. Minimum days = 1.",
+              why: "Restore grid[" + r + "][" + c + "]=1 before returning (good practice).",
+              trying: [r, c],
+              removed: [[r, c]],
+              islandCount: cnt,
+              answer: 1,
+              isDone: true,
+            }));
+            return steps;
+          }
+          grid[r][c] = 1;
+
+          steps.push(snap({
+            line: 12, phase: "try1",
+            title: "Restore (" + r + "," + c + ")",
+            text: "grid[" + r + "][" + c + "] = 1 restored. Try next land cell.",
+            why: "Grid must return to original for the next trial.",
+            islandCount: 1,
+          }));
+        }
+      }
+
+      // Try 2 removals
+      steps.push(snap({
+        line: 15, phase: "try2",
+        title: "Phase 2 — try 2-day removal",
+        text: "No single flood worked. Try every pair of land cells (r1,c1) and (r2,c2).",
+        why: "On any grid, 2 days is always enough if 1 day failed.",
+        islandCount: 1,
+      }));
+
+      for (let r1 = 0; r1 < rows; r1++) {
+        for (let c1 = 0; c1 < cols; c1++) {
+          if (grid[r1][c1] === 0) continue;
+
+          grid[r1][c1] = 0;
+          for (let r2 = 0; r2 < rows; r2++) {
+            for (let c2 = 0; c2 < cols; c2++) {
+              if (grid[r2][c2] === 0) continue;
+
+              steps.push(snap({
+                line: 20, phase: "try2",
+                title: "Try flood (" + r1 + "," + c1 + ") and (" + r2 + "," + c2 + ")",
+                text: "Temporarily flood two cells.",
+                why: "Use r1,c1 and r2,c2 — not r,c in the outer loop!",
+                trying: [r2, c2],
+                removed: [[r1, c1], [r2, c2]],
+              }));
+
+              grid[r2][c2] = 0;
+              const cnt = countIslands(grid);
+
+              if (cnt !== 1) {
+                grid[r2][c2] = 1;
+                grid[r1][c1] = 1;
+                steps.push(snap({
+                  line: 21, phase: "done",
+                  title: "return 2",
+                  text: "Flooding (" + r1 + "," + c1 + ") and (" + r2 + "," + c2 + ") disconnects. count = " + cnt + ". Answer = 2.",
+                  why: "Two strategic floods split the island when no single articulation point exists.",
+                  removed: [[r1, c1], [r2, c2]],
+                  islandCount: cnt,
+                  answer: 2,
+                  isDone: true,
+                }));
+                return steps;
+              }
+              grid[r2][c2] = 1;
+            }
+          }
+          grid[r1][c1] = 1;
+        }
+      }
+
+      steps.push(snap({
+        line: 24, phase: "done",
+        title: "return 2 (fallback)",
+        text: "No pair found during search (rare). Theoretical answer for LC 1568 is still 2.",
+        why: "If exactly 1 island and 1-day fails, answer is always 2.",
+        islandCount: 1,
+        answer: 2,
+        isDone: true,
+      }));
+
+      return steps;
+    }
+
+    function renderCode(line) {
+      document.getElementById("codeBlock").innerHTML = CODE.map(row => {
+        const cls = row.n === line ? "code-line active" : "code-line";
+        return `<span class="${cls}">${row.t}</span>`;
+      }).join("\n");
+    }
+
+    function renderGrid(step) {
+      const wrap = document.getElementById("gridWrap");
+      if (!step) { wrap.innerHTML = ""; return; }
+
+      const removedSet = new Set((step.removed || []).map(([r,c]) => r + "," + c));
+      const trying = step.trying;
+
+      let html = '<table class="grid-table"><tr><td class="header"></td>';
+      for (let c = 0; c < step.cols; c++) html += `<td class="header">c${c}</td>`;
+      html += "</tr>";
+
+      for (let r = 0; r < step.rows; r++) {
+        html += `<tr><td class="header">r${r}</td>`;
+        for (let c = 0; c < step.cols; c++) {
+          const val = step.grid[r][c];
+          let cls = val === 1 ? "land" : "water";
+          if (removedSet.has(r + "," + c)) cls = "removed";
+          if (trying && trying[0] === r && trying[1] === c) cls += " trying";
+          html += `<td class="${cls}"><span class="coord">${r},${c}</span>${val}</td>`;
+        }
+        html += "</tr>";
+      }
+      html += "</table>";
+      wrap.innerHTML = html;
+    }
+
+    function renderStep() {
+      const step = stepIndex > 0 ? steps[stepIndex - 1] : null;
+
+      document.getElementById("stepNum").textContent = stepIndex;
+      document.getElementById("totalSteps").textContent = steps.length;
+      document.getElementById("phaseLabel").textContent = step ? step.phase : "—";
+      document.getElementById("islandCount").textContent = step && step.islandCount != null ? step.islandCount : "—";
+      document.getElementById("finalAns").textContent = step && step.answer != null ? step.answer : "—";
+      document.getElementById("phaseBar").style.width = steps.length ? (stepIndex / steps.length * 100) + "%" : "0%";
+
+      if (!step) {
+        document.getElementById("explainBox").innerHTML = "<h3>Ready</h3><p>Click <strong>Next step</strong>.</p>";
+        renderCode(-1);
+        renderGrid(null);
+        document.getElementById("trialInfo").textContent = "—";
+        document.getElementById("returnInfo").textContent = "—";
+        return;
+      }
+
+      renderCode(step.line);
+
+      let badge = "";
+      if (step.phase === "check") badge = '<span class="badge check">CHECK</span>';
+      if (step.phase === "try1") badge = '<span class="badge try1">1-DAY TRY</span>';
+      if (step.phase === "try2") badge = '<span class="badge try2">2-DAY TRY</span>';
+      if (step.isDone) badge += '<span class="badge done">ANSWER</span>';
+
+      document.getElementById("explainBox").innerHTML =
+        "<h3>" + step.title + badge + "</h3>" +
+        "<p>" + step.text + "</p>" +
+        "<div class=\"why\"><strong>Why:</strong> " + step.why + "</div>" +
+        (step.answer != null ? "<div class=\"formula\">return " + step.answer + ";</div>" : "");
+
+      renderGrid(step);
+
+      if (step.removed && step.removed.length) {
+        document.getElementById("trialInfo").innerHTML =
+          "Flooded cells: <strong>" + step.removed.map(([r,c]) => "(" + r + "," + c + ")").join(", ") + "</strong>";
+      } else {
+        document.getElementById("trialInfo").textContent = step.phase === "check" ? "Counting islands on copy (no flood yet)" : "—";
+      }
+
+      if (step.answer != null) {
+        document.getElementById("returnInfo").innerHTML =
+          "Island count = <strong>" + (step.islandCount != null ? step.islandCount : "?") + "</strong> → <strong>return " + step.answer + "</strong>";
+      } else if (step.islandCount != null) {
+        document.getElementById("returnInfo").innerHTML =
+          "Island count = <strong>" + step.islandCount + "</strong> → " + (step.islandCount !== 1 ? "would disconnect" : "still connected, keep trying");
+      } else {
+        document.getElementById("returnInfo").textContent = "—";
+      }
+    }
+
+    function rebuildLog(upTo) {
+      const logEl = document.getElementById("log");
+      logEl.textContent = "";
+      for (let i = 1; i <= upTo; i++) {
+        const s = steps[i - 1];
+        logEl.textContent += (i > 1 ? "\n" : "") + "Step " + i + ": [" + s.phase + "] " + s.title;
+      }
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function reset() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; document.getElementById("autoBtn").textContent = "Auto play"; }
+      const preset = document.getElementById("preset").value;
+      if (preset !== "custom" && PRESETS[preset]) {
+        document.getElementById("gridInput").value = gridToText(PRESETS[preset]);
+      }
+      const grid = parseGrid(document.getElementById("gridInput").value);
+      if (!grid.length || grid.some(r => r.length !== grid[0].length)) {
+        alert("Grid must be rectangular (same columns per row).");
+        return;
+      }
+      steps = buildSteps(grid);
+      stepIndex = 0;
+      document.getElementById("log").textContent = "";
+      renderStep();
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", reset);
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      if (stepIndex < steps.length) { stepIndex++; renderStep(); rebuildLog(stepIndex); }
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (stepIndex > 0) { stepIndex--; renderStep(); rebuildLog(stepIndex); }
+    });
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      if (autoTimer) {
+        clearInterval(autoTimer); autoTimer = null;
+        document.getElementById("autoBtn").textContent = "Auto play";
+        return;
+      }
+      document.getElementById("autoBtn").textContent = "Stop";
+      autoTimer = setInterval(() => {
+        if (stepIndex >= steps.length) {
+          clearInterval(autoTimer); autoTimer = null;
+          document.getElementById("autoBtn").textContent = "Auto play";
+          return;
+        }
+        stepIndex++;
+        renderStep();
+        rebuildLog(stepIndex);
+      }, 850);
+    });
+    document.getElementById("preset").addEventListener("change", () => {
+      const p = document.getElementById("preset").value;
+      if (p !== "custom" && PRESETS[p]) {
+        document.getElementById("gridInput").value = gridToText(PRESETS[p]);
+        reset();
+      }
+    });
+
+    reset();
+  </script>
+</body>
+</html>

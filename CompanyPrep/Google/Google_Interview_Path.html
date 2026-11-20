@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Interview Path — Visual Prep Guide</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1117;
+      color: #e6edf3;
+      padding: 24px;
+      line-height: 1.55;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 6px; color: #f0f6fc; }
+    .subtitle { color: #8b949e; margin-bottom: 16px; max-width: 980px; font-size: 0.94rem; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      border: 1px solid #30363d; background: #161b22;
+    }
+    .pill.google { border-color: #58a6ff; color: #79c0ff; background: #121d2f; }
+    .pill.warn { border-color: #f0883e; color: #ffa657; background: #2d1f12; }
+    .pill.ok { border-color: #3fb950; color: #56d364; background: #122117; }
+
+    .panel {
+      background: #161b22; border: 1px solid #30363d; border-radius: 10px;
+      padding: 18px; margin-bottom: 18px;
+    }
+    .panel h2 { font-size: 1.05rem; margin-bottom: 10px; color: #58a6ff; }
+    .panel h3 { font-size: 0.92rem; margin: 14px 0 8px; color: #f0883e; }
+    p, li { font-size: 0.88rem; color: #c9d1d9; }
+    ul { padding-left: 18px; margin-bottom: 8px; }
+    li { margin-bottom: 5px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #0d1117; border: 1px solid #30363d;
+      padding: 2px 6px; border-radius: 4px; font-size: 0.82rem; color: #79c0ff;
+    }
+    a { color: #58a6ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .warn {
+      background: #2d1f12; border: 1px solid #f0883e; border-radius: 8px;
+      padding: 12px 14px; font-size: 0.86rem; color: #f0883e; margin-bottom: 18px;
+    }
+    .ok-box {
+      background: #122117; border: 1px solid #3fb950; border-radius: 8px;
+      padding: 10px 12px; font-size: 0.84rem; color: #56d364; margin-bottom: 14px;
+    }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    input[type="search"], select, button {
+      background: #0d1117; border: 1px solid #30363d; color: #e6edf3;
+      padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; font-family: inherit;
+    }
+    button { cursor: pointer; }
+    button.primary { background: #238636; border-color: #2ea043; color: #fff; font-weight: 600; }
+    button.secondary { background: #21262d; }
+    button.active { background: #1f6feb; border-color: #388bfd; }
+
+    .progress-meta {
+      display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: #8b949e; margin-bottom: 10px;
+    }
+    .progress-meta strong { color: #e6edf3; }
+    .phase-bar { height: 8px; border-radius: 4px; background: #21262d; overflow: hidden; margin-bottom: 16px; }
+    .phase-bar-fill { height: 100%; background: linear-gradient(90deg, #238636, #58a6ff); transition: width 0.25s; }
+
+    .phase-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .phase-tag {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      color: #8b949e;
+    }
+    .why {
+      color: #8b949e; font-size: 0.82rem; border-left: 3px solid #30363d;
+      padding-left: 10px; margin: 6px 0 12px;
+    }
+
+    .problem-grid { display: grid; gap: 10px; }
+    .card {
+      background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 12px 14px;
+      display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start;
+    }
+    .card.done { border-color: #238636; }
+    .card.current { border-color: #58a6ff; box-shadow: inset 0 0 0 1px #58a6ff; }
+    .card.hidden { display: none; }
+    .check {
+      width: 18px; height: 18px; margin-top: 3px; accent-color: #3fb950; cursor: pointer;
+    }
+    .card-body h4 { font-size: 0.92rem; color: #f0f6fc; margin-bottom: 4px; }
+    .card-body .meta { font-size: 0.78rem; color: #8b949e; margin-bottom: 6px; }
+    .card-body .pattern {
+      font-family: ui-monospace, monospace; font-size: 0.78rem; color: #d2a8ff;
+      margin-bottom: 4px;
+    }
+    .card-body .note { font-size: 0.82rem; color: #c9d1d9; }
+    .side {
+      display: flex; flex-direction: column; gap: 6px; align-items: flex-end; min-width: 110px;
+    }
+    .diff {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid;
+    }
+    .diff.Easy { color: #3fb950; border-color: #3fb950; }
+    .diff.Medium { color: #d29922; border-color: #d29922; }
+    .diff.Hard { color: #f85149; border-color: #f85149; }
+    .status {
+      font-size: 0.72rem; color: #8b949e;
+    }
+    .status.ready { color: #3fb950; }
+    .status.next { color: #58a6ff; }
+    .status.todo { color: #8b949e; }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: #8b949e; margin-top: 8px;
+    }
+    .formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
+      padding: 10px 12px; margin: 8px 0; font-size: 0.84rem; color: #3fb950;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 900px) {
+      .grid2 { grid-template-columns: 1fr; }
+      .card { grid-template-columns: auto 1fr; }
+      .side { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Google Interview Path — Lead the Prep</h1>
+  <p class="subtitle">
+    Your durable Google roadmap (Amazon-style visual path). Starts where you left off:
+    <strong>Alice &amp; Bob Cab Share → LC 2203</strong>, then expands through the graph/shortest-path family
+    Google loves, and finally the other high-signal patterns for the role.
+  </p>
+
+  <div class="badge-row">
+    <span class="pill google">Company: Google</span>
+    <span class="pill ok">Anchor started: LC 2203</span>
+    <span class="pill warn">Original chat list was incomplete — this rebuild is the source of truth</span>
+  </div>
+
+  <div class="warn">
+    <strong>What happened to the old list?</strong>
+    In the earlier chat you only named <code>LC 2203</code> as the first problem (“start with a few of these… first is 2203”).
+    The rest of that shortlist was never saved into a file. This page is the rebuilt Google path so you don’t lose it again.
+  </div>
+
+  <div class="panel">
+    <h2>How to use this guide (same spirit as Amazon concept pages)</h2>
+    <div class="grid2">
+      <div>
+        <ul>
+          <li>Work <strong>top → bottom by Phase</strong>. Don’t jump to random Hards.</li>
+          <li>For each problem: understand the pattern → code in Java → say complexity out loud.</li>
+          <li>When a visual HTML exists, open it first (like Amazon’s <code>*_Concept.html</code> flow).</li>
+          <li>Check off problems here — progress is saved in this browser’s <code>localStorage</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="formula">Google escalation pattern for your current track:
+Cab Share (undirected, unweighted, 3× BFS)
+  → LC 2203 (directed, weighted, 3× Dijkstra + reverse graph)
+  → related shortest-path / graph follow-ups</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Progress</h2>
+    <div class="controls">
+      <input type="search" id="searchBox" placeholder="Filter by id, title, or pattern…" style="min-width:240px" />
+      <select id="phaseFilter">
+        <option value="all">All phases</option>
+        <option value="0">Phase 0 — Cab Share / 2203</option>
+        <option value="1">Phase 1 — Graph core</option>
+        <option value="2">Phase 2 — Shortest paths</option>
+        <option value="3">Phase 3 — Topology / Union-Find</option>
+        <option value="4">Phase 4 — Google high-freq non-graph</option>
+      </select>
+      <button class="secondary" id="showNextBtn">Jump to Next Up</button>
+      <button class="secondary" id="resetBtn">Reset checkmarks</button>
+    </div>
+    <div class="progress-meta">
+      <span>Done: <strong id="doneCount">0</strong> / <strong id="totalCount">0</strong></span>
+      <span>Next up: <strong id="nextUp">—</strong></span>
+    </div>
+    <div class="phase-bar"><div class="phase-bar-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="legend">
+      <span>● Green border = checked done</span>
+      <span>● Blue border = current next problem</span>
+      <span>● Links open local concept HTML when available</span>
+    </div>
+  </div>
+
+  <div id="phasesRoot"></div>
+
+  <div class="panel">
+    <h2>Suggested weekly cadence</h2>
+    <ul>
+      <li><strong>Week 1:</strong> Finish Phase 0 (Cab Share warm-up already done → code LC 2203 Dijkstra version).</li>
+      <li><strong>Week 2:</strong> Phase 1 graph core (islands / clone / courses / word ladder).</li>
+      <li><strong>Week 3:</strong> Phase 2 shortest paths (743 → 787 → 1368 → 1293).</li>
+      <li><strong>Week 4:</strong> Phase 3 + Phase 4 mixed Google mediums (intervals, heap, design, DP starters).</li>
+    </ul>
+    <div class="ok-box">
+      Tip: Google often asks a <em>variant</em>, not the exact LC statement. For every problem below, practice one follow-up twist
+      (add constraints, change directed↔undirected, ask for path reconstruction, or k-friends instead of 2).
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "googleInterviewPath.v1";
+
+    /**
+     * Rebuilt Google path.
+     * Phase 0 is the track you already started (Cab Share / LC 2203).
+     * Later phases are the high-signal Google graph + role patterns that naturally follow.
+     */
+    const PHASES = [
+      {
+        id: 0,
+        title: "Phase 0 — Your current track: Cab Share → LC 2203",
+        why: "This is the problem family you already began. Master the Y-meetup formula, then escalate from 3× BFS to 3× Dijkstra.",
+        problems: [
+          {
+            id: "cab-share",
+            lc: "—",
+            title: "Alice & Bob Cab Share (Undirected + Unweighted)",
+            diff: "Medium",
+            pattern: "3× BFS · Y-meetup · undirected hops",
+            note: "Warm-up you already coded. Formula: min(distA[x]+distB[x]+distD[x]).",
+            href: "LC2203_CabShare_Concept.html",
+            local: "Leetcode2203_CabShare.java",
+            starterDone: true
+          },
+          {
+            id: "2203",
+            lc: "2203",
+            title: "Minimum Weighted Subgraph With the Required Paths",
+            diff: "Hard",
+            pattern: "3× Dijkstra · reverse graph · long overflow guard",
+            note: "Google follow-up of Cab Share: directed + positive weights. Same Y formula, different search.",
+            href: "https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths/",
+            local: "Leetcode2203_CabShare.java"
+          }
+        ]
+      },
+      {
+        id: 1,
+        title: "Phase 1 — Graph core Google always expects",
+        why: "Before more shortest-path Hards, lock BFS/DFS fundamentals Google uses as building blocks.",
+        problems: [
+          {
+            id: "200",
+            lc: "200",
+            title: "Number of Islands",
+            diff: "Medium",
+            pattern: "DFS / BFS flood fill · connected components",
+            note: "Grid-as-graph warmup. Must be automatic.",
+            href: "https://leetcode.com/problems/number-of-islands/"
+          },
+          {
+            id: "133",
+            lc: "133",
+            title: "Clone Graph",
+            diff: "Medium",
+            pattern: "BFS/DFS + HashMap old→new",
+            note: "High Google graph frequency. Tests reference handling.",
+            href: "https://leetcode.com/problems/clone-graph/"
+          },
+          {
+            id: "207",
+            lc: "207",
+            title: "Course Schedule",
+            diff: "Medium",
+            pattern: "Cycle detection · Kahn topo / DFS colors",
+            note: "Dependency graphs show up constantly in Google variants.",
+            href: "https://leetcode.com/problems/course-schedule/"
+          },
+          {
+            id: "210",
+            lc: "210",
+            title: "Course Schedule II",
+            diff: "Medium",
+            pattern: "Topological order reconstruction",
+            note: "Same as 207, but return one valid order.",
+            href: "https://leetcode.com/problems/course-schedule-ii/"
+          },
+          {
+            id: "261",
+            lc: "261",
+            title: "Graph Valid Tree",
+            diff: "Medium",
+            pattern: "n-1 edges + connected · Union-Find / DFS",
+            note: "Premium-ish classic; still a Google favorite pattern.",
+            href: "https://leetcode.com/problems/graph-valid-tree/"
+          },
+          {
+            id: "127",
+            lc: "127",
+            title: "Word Ladder",
+            diff: "Hard",
+            pattern: "BFS shortest transform · implicit graph",
+            note: "Words as nodes. Same BFS muscle as Cab Share.",
+            href: "https://leetcode.com/problems/word-ladder/"
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Phase 2 — Shortest paths (direct family of LC 2203)",
+        why: "These are the natural follow-ups after Cab Share / 2203. Interviewers escalate weights, constraints, and state.",
+        problems: [
+          {
+            id: "743",
+            lc: "743",
+            title: "Network Delay Time",
+            diff: "Medium",
+            pattern: "Classic Dijkstra · min-heap · stale skip",
+            note: "You already have an Amazon visual for this — reuse it.",
+            href: "../Amazon/NetworkDelayTime.html"
+          },
+          {
+            id: "787",
+            lc: "787",
+            title: "Cheapest Flights Within K Stops",
+            diff: "Medium",
+            pattern: "Bellman-Ford layers / Dijkstra with stops state",
+            note: "Constraint on hops. Amazon concept page exists.",
+            href: "../Amazon/CheapestFlights_Concept.html"
+          },
+          {
+            id: "1368",
+            lc: "1368",
+            title: "Minimum Cost to Make at Least One Valid Path in a Grid",
+            diff: "Hard",
+            pattern: "0-1 BFS · deque · grid graph",
+            note: "Google loves 0-1 BFS follow-ups after plain BFS.",
+            href: "https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/"
+          },
+          {
+            id: "1293",
+            lc: "1293",
+            title: "Shortest Path in a Grid with Obstacles Elimination",
+            diff: "Hard",
+            pattern: "BFS with state (r,c,k)",
+            note: "State-augmented BFS — common Google twist.",
+            href: "https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/"
+          },
+          {
+            id: "815",
+            lc: "815",
+            title: "Bus Routes",
+            diff: "Hard",
+            pattern: "BFS on routes · modeling trick",
+            note: "Hard part is choosing the right graph model.",
+            href: "https://leetcode.com/problems/bus-routes/"
+          },
+          {
+            id: "847",
+            lc: "847",
+            title: "Shortest Path Visiting All Nodes",
+            diff: "Hard",
+            pattern: "BFS + bitmask state",
+            note: "Advanced state search; great stretch after 2203.",
+            href: "https://leetcode.com/problems/shortest-path-visiting-all-nodes/"
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "Phase 3 — Topology / Union-Find / Google graph mediums",
+        why: "Connectivity + ordering problems are the other half of Google graph interviews.",
+        problems: [
+          {
+            id: "399",
+            lc: "399",
+            title: "Evaluate Division",
+            diff: "Medium",
+            pattern: "Weighted graph DFS/BFS · equations as edges",
+            note: "Amazon concept HTML available.",
+            href: "../Amazon/EvaluateDivision_Concept.html"
+          },
+          {
+            id: "684",
+            lc: "684",
+            title: "Redundant Connection",
+            diff: "Medium",
+            pattern: "Union-Find cycle edge",
+            note: "Clean UF practice before harder Google UF variants.",
+            href: "https://leetcode.com/problems/redundant-connection/"
+          },
+          {
+            id: "721",
+            lc: "721",
+            title: "Accounts Merge",
+            diff: "Medium",
+            pattern: "Union-Find + map email→parent",
+            note: "Very common Google-style modeling problem.",
+            href: "https://leetcode.com/problems/accounts-merge/"
+          },
+          {
+            id: "1584",
+            lc: "1584",
+            title: "Min Cost to Connect All Points",
+            diff: "Medium",
+            pattern: "MST · Prim / Kruskal",
+            note: "Connects heap + UF thinking.",
+            href: "https://leetcode.com/problems/min-cost-to-connect-all-points/"
+          },
+          {
+            id: "2101",
+            lc: "2101",
+            title: "Detonate the Maximum Bombs",
+            diff: "Medium",
+            pattern: "Build graph from geometry · DFS/BFS count",
+            note: "Shows up high on recent Google graph lists.",
+            href: "https://leetcode.com/problems/detonate-the-maximum-bombs/"
+          },
+          {
+            id: "834",
+            lc: "834",
+            title: "Sum of Distances in Tree",
+            diff: "Hard",
+            pattern: "Rerooting DP · 2 DFS",
+            note: "Tree distances; strong Google hard pattern.",
+            href: "https://leetcode.com/problems/sum-of-distances-in-tree/"
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "Phase 4 — High-frequency Google non-graph (role coverage)",
+        why: "Google loops mix patterns. Cover these so you are not graph-only.",
+        problems: [
+          {
+            id: "253",
+            lc: "253",
+            title: "Meeting Rooms II",
+            diff: "Medium",
+            pattern: "Intervals · min-heap / sweep line",
+            note: "Very frequent Google medium.",
+            href: "https://leetcode.com/problems/meeting-rooms-ii/"
+          },
+          {
+            id: "56",
+            lc: "56",
+            title: "Merge Intervals",
+            diff: "Medium",
+            pattern: "Sort + merge",
+            note: "Foundation for interval follow-ups.",
+            href: "https://leetcode.com/problems/merge-intervals/"
+          },
+          {
+            id: "347",
+            lc: "347",
+            title: "Top K Frequent Elements",
+            diff: "Medium",
+            pattern: "Heap / bucket sort",
+            note: "Classic heap interview.",
+            href: "https://leetcode.com/problems/top-k-frequent-elements/"
+          },
+          {
+            id: "394",
+            lc: "394",
+            title: "Decode String",
+            diff: "Medium",
+            pattern: "Stack · nested decode",
+            note: "Recent Google frequency spike.",
+            href: "https://leetcode.com/problems/decode-string/"
+          },
+          {
+            id: "560",
+            lc: "560",
+            title: "Subarray Sum Equals K",
+            diff: "Medium",
+            pattern: "Prefix sum + HashMap",
+            note: "Must-know hash/prefix pattern.",
+            href: "https://leetcode.com/problems/subarray-sum-equals-k/"
+          },
+          {
+            id: "42",
+            lc: "42",
+            title: "Trapping Rain Water",
+            diff: "Hard",
+            pattern: "Two pointers / stack / DP",
+            note: "Google hard staple.",
+            href: "https://leetcode.com/problems/trapping-rain-water/"
+          },
+          {
+            id: "4",
+            lc: "4",
+            title: "Median of Two Sorted Arrays",
+            diff: "Hard",
+            pattern: "Binary search on partition",
+            note: "Google still asks this Hard more than most companies.",
+            href: "https://leetcode.com/problems/median-of-two-sorted-arrays/"
+          },
+          {
+            id: "146",
+            lc: "146",
+            title: "LRU Cache",
+            diff: "Medium",
+            pattern: "HashMap + Doubly Linked List",
+            note: "Design + DS combo Google/Amazon both love.",
+            href: "https://leetcode.com/problems/lru-cache/"
+          }
+        ]
+      }
+    ];
+
+    function loadDone() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+    function saveDone(set) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+    }
+
+    let done = loadDone();
+    // Seed starterDone if never saved
+    PHASES.forEach(ph => ph.problems.forEach(p => {
+      if (p.starterDone && !localStorage.getItem(STORAGE_KEY)) done.add(p.id);
+    }));
+    if (!localStorage.getItem(STORAGE_KEY)) saveDone(done);
+
+    const root = document.getElementById("phasesRoot");
+    const searchBox = document.getElementById("searchBox");
+    const phaseFilter = document.getElementById("phaseFilter");
+
+    function allProblems() {
+      return PHASES.flatMap(ph => ph.problems.map(p => ({ ...p, phase: ph.id })));
+    }
+
+    function nextProblem() {
+      return allProblems().find(p => !done.has(p.id)) || null;
+    }
+
+    function updateProgress() {
+      const all = allProblems();
+      const total = all.length;
+      const finished = all.filter(p => done.has(p.id)).length;
+      document.getElementById("doneCount").textContent = finished;
+      document.getElementById("totalCount").textContent = total;
+      document.getElementById("progressFill").style.width = (finished / total * 100) + "%";
+      const nxt = nextProblem();
+      document.getElementById("nextUp").textContent = nxt
+        ? ((nxt.lc !== "—" ? "LC " + nxt.lc + " — " : "") + nxt.title)
+        : "All done 🎉";
+    }
+
+    function matchesFilter(p, phaseId) {
+      const q = searchBox.value.trim().toLowerCase();
+      const phaseOk = phaseFilter.value === "all" || String(phaseId) === phaseFilter.value;
+      if (!phaseOk) return false;
+      if (!q) return true;
+      return (
+        p.id.toLowerCase().includes(q) ||
+        p.lc.toLowerCase().includes(q) ||
+        p.title.toLowerCase().includes(q) ||
+        p.pattern.toLowerCase().includes(q) ||
+        p.note.toLowerCase().includes(q)
+      );
+    }
+
+    function render() {
+      const nxt = nextProblem();
+      root.innerHTML = "";
+
+      PHASES.forEach(ph => {
+        const visible = ph.problems.filter(p => matchesFilter(p, ph.id));
+        if (visible.length === 0) return;
+
+        const panel = document.createElement("div");
+        panel.className = "panel";
+        panel.id = "phase-" + ph.id;
+
+        const doneInPhase = ph.problems.filter(p => done.has(p.id)).length;
+        panel.innerHTML = `
+          <div class="phase-header">
+            <div>
+              <div class="phase-tag">Phase ${ph.id}</div>
+              <h2 style="margin:4px 0 0">${ph.title}</h2>
+            </div>
+            <div style="font-size:0.8rem;color:#8b949e">${doneInPhase}/${ph.problems.length} done</div>
+          </div>
+          <div class="why">${ph.why}</div>
+          <div class="problem-grid"></div>
+        `;
+        const grid = panel.querySelector(".problem-grid");
+
+        visible.forEach(p => {
+          const isDone = done.has(p.id);
+          const isNext = nxt && nxt.id === p.id;
+          const card = document.createElement("div");
+          card.className = "card" + (isDone ? " done" : "") + (isNext ? " current" : "");
+          card.dataset.id = p.id;
+
+          const statusLabel = isDone ? "Done" : (isNext ? "Next up" : "Todo");
+          const statusCls = isDone ? "ready" : (isNext ? "next" : "todo");
+          const titlePrefix = p.lc !== "—" ? `LC ${p.lc} — ` : "";
+          const linkLabel = p.href.startsWith("http") ? "Open on LeetCode" : "Open concept HTML";
+          const localNote = p.local ? `<div class="meta">Local file: <code>${p.local}</code></div>` : "";
+
+          card.innerHTML = `
+            <input class="check" type="checkbox" ${isDone ? "checked" : ""} aria-label="Mark ${p.title} done" />
+            <div class="card-body">
+              <h4>${titlePrefix}${p.title}</h4>
+              <div class="pattern">${p.pattern}</div>
+              <div class="note">${p.note}</div>
+              ${localNote}
+              <div style="margin-top:8px"><a href="${p.href}" target="_blank" rel="noopener">${linkLabel} →</a></div>
+            </div>
+            <div class="side">
+              <span class="diff ${p.diff}">${p.diff}</span>
+              <span class="status ${statusCls}">${statusLabel}</span>
+            </div>
+          `;
+
+          card.querySelector(".check").addEventListener("change", (e) => {
+            if (e.target.checked) done.add(p.id);
+            else done.delete(p.id);
+            saveDone(done);
+            render();
+          });
+
+          grid.appendChild(card);
+        });
+
+        root.appendChild(panel);
+      });
+
+      updateProgress();
+    }
+
+    searchBox.addEventListener("input", render);
+    phaseFilter.addEventListener("change", render);
+    document.getElementById("showNextBtn").addEventListener("click", () => {
+      const nxt = nextProblem();
+      if (!nxt) return;
+      phaseFilter.value = String(nxt.phase);
+      searchBox.value = "";
+      render();
+      const el = document.getElementById("phase-" + nxt.phase);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Clear all checkmarks on this Google path?")) return;
+      done = new Set();
+      saveDone(done);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
