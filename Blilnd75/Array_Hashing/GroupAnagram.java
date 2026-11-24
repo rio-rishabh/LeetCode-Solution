@@ -51,3 +51,7 @@ public class GroupAnagram {
     }
 }
 
+/**
+ * Time complexity: O(n*k) since we are iterating through each string and there are n strings.
+ * Space complexity: O(n*k) since we are storing each string in the map.
+ */
