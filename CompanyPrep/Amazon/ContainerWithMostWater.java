@@ -26,3 +26,8 @@ public class ContainerWithMostWater {
         return best;
     }
 }
+
+/*
+ * Time Complexity: O(n)
+ * Space Complexity: O(1)
+ */
