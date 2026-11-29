@@ -59,8 +59,3 @@ public class EvaluateDivison_CurrencyConversion {
         return -1.0;
     }
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(n)
- */
