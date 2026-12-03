@@ -52,3 +52,8 @@ public class InsertDeleteGetRandom {
         }
     }
 }
+
+/*
+ * Time Complexity: O(1)
+ * Space Complexity: O(n)
+ */
