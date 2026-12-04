@@ -53,3 +53,8 @@ public class LongestConsecutiveSequence {
         return best;
     }
 }
+
+/*
+ * Time Complexity: O(n)
+ * Space Complexity: O(n)
+ */
