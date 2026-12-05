@@ -27,3 +27,8 @@ public class LongestRepeatingCharacterReplacement {
         return bestCount;
     }
 }
+
+/*
+ * Time Complexity: O(n)
+ * Space Complexity: O(1)
+ */
