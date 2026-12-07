@@ -39,8 +39,3 @@ public class LowestCommonAncestorOfBinaryTree {
         return left != null ? left : right;
     }
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(n)
- */ 
