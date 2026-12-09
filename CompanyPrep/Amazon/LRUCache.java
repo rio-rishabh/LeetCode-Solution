@@ -82,3 +82,8 @@ public class LRUCache {
         System.out.println(cache.get(4)); // 4
     }
 }
+
+/*
+ * Time Complexity: O(1)
+ * Space Complexity: O(n)
+ */
