@@ -77,3 +77,8 @@ public class MakingALargeIsland {
         return 1 + dfs(grid, r+1 , c , islandId) + dfs(grid, r-1 , c , islandId) + dfs(grid, r, c+1 , islandId) + dfs(grid, r, c-1 , islandId);
     }
 }
+
+/*
+ * Time Complexity: O(n^2)
+ * Space Complexity: O(n^2)
+ */
