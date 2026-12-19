@@ -31,3 +31,8 @@ public class GroupAnagrams {
         return new ArrayList<>(map.values());
     }
 }
+
+/*
+ * Time Complexity: O(n * k)
+ * Space Complexity: O(n * k)
+ */
