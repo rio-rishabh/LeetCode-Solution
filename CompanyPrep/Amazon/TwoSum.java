@@ -23,3 +23,8 @@ public class TwoSum {
         throw new IllegalArgumentException("No two sum solution");
     }
 }
+
+/*
+ * Time Complexity: O(n)
+ * Space Complexity: O(n)
+ */
