@@ -40,8 +40,3 @@ public class SimplifyPath {
         return result.toString();
     }
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(n)
- */

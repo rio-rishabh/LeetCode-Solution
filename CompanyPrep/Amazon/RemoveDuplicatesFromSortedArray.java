@@ -24,8 +24,3 @@ public class RemoveDuplicatesFromSortedArray {
         return left +1;
     }
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(1)
- */

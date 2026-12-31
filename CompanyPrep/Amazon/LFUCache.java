@@ -108,8 +108,3 @@ public class LFUCache {
     }
 
 }
-
-/*
- * Time Complexity: O(1) per get/put
- * Space Complexity: O(capacity)
- */

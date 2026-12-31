@@ -67,9 +67,4 @@ public class KthLargestElementinAnArray {
     }
 }
 
-/*
- * Time Complexity: O(n) average, O(n^2) worst case (quickselect)
- * Space Complexity: O(1)
- */
-
 

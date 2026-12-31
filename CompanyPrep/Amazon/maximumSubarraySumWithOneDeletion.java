@@ -20,8 +20,3 @@ public class maximumSubarraySumWithOneDeletion {
         return ans;
     }
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(1)
- */

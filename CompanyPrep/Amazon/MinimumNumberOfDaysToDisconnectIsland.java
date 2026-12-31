@@ -82,9 +82,3 @@ public class MinimumNumberOfDaysToDisconnectIsland {
         dfs(grid, r, c-1);
     }
 }
-
-/*
- * Time Complexity: O((R*C)^3)
- *   The answer is always 0, 1, or 2. We may try every pair of land cells and recount islands each time.
- * Space Complexity: O(R*C)
- */

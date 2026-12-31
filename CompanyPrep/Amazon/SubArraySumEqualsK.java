@@ -26,8 +26,3 @@ public class SubArraySumEqualsK {
         return count;
     }
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(n)
- */

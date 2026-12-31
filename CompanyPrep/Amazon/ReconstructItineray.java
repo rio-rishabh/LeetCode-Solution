@@ -40,9 +40,3 @@ public class ReconstructItineray {
         route.addFirst(airport);
     }
 }
-
-/*
- * Time Complexity: O(E log E)
- *   Each ticket is inserted into a priority queue, then used once in Hierholzer DFS.
- * Space Complexity: O(E)
- */

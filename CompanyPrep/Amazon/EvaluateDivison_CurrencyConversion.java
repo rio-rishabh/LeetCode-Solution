@@ -1,4 +1,4 @@
-package CompanyPrep.Amazon;
+78package CompanyPrep.Amazon;
 
 import java.util.Arrays;
 import java.util.List;
@@ -61,7 +61,6 @@ public class EvaluateDivison_CurrencyConversion {
 }
 
 /*
- * Time Complexity: O(E + Q * (V + E))
- *   E equations to build the graph, then each of Q queries can DFS the whole graph.
- * Space Complexity: O(V + E)
+ * Time Complexity: O(n)
+ * Space Complexity: O(n)
  */ 

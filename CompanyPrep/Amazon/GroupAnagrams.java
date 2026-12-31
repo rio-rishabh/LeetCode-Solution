@@ -31,9 +31,3 @@ public class GroupAnagrams {
         return new ArrayList<>(map.values());
     }
 }
-
-/*
- * Time Complexity: O(n * k)
- *   n strings, k = max string length; counting letters is O(k) per string.
- * Space Complexity: O(n * k)
- */

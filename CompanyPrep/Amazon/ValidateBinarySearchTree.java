@@ -28,8 +28,3 @@ public class ValidateBinarySearchTree {
         return valid(node.left, min, node.val) && valid(node.right, node.val, max);
     }
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(h) recursion stack, h = tree height
- */

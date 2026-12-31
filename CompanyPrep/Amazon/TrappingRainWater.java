@@ -31,8 +31,3 @@ public class TrappingRainWater {
         return trappedWater;
     }
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(1)
- */

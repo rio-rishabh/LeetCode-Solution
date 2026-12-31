@@ -32,8 +32,3 @@ public class MaximumDepthOFBinaryTree {
     }
 
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(h) recursion stack, h = tree height
- */

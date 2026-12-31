@@ -44,8 +44,3 @@ public class SymmtericTree {
         return isSymmetricHelper(left.left, right.right) && isSymmetricHelper(left.right, right.left);
     }
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(h) recursion stack, h = tree height
- */

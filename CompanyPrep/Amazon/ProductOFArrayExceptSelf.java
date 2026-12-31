@@ -47,8 +47,3 @@ public class ProductOFArrayExceptSelf {
         return result;
     }
 }
-
-/*
- * Time Complexity: O(n)
- * Space Complexity: O(n)
- */

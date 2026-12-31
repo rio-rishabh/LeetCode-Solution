@@ -45,9 +45,3 @@ public class RestoreIPAddressOptimal {
         return Integer.parseInt(seg) <= 255;
     }
 }
-
-/*
- * Time Complexity: O(1)
- *   At most 3^4 candidate splits; LeetCode also bounds s.length() to 12.
- * Space Complexity: O(1) extra, excluding the output list
- */

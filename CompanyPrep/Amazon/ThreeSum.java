@@ -40,8 +40,3 @@ public class ThreeSum {
         return ans;
     }
 }
-
-/*
- * Time Complexity: O(n^2)
- * Space Complexity: O(1) extra, excluding the output list
- */

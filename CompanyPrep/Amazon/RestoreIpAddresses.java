@@ -40,9 +40,3 @@ public class RestoreIpAddresses {
         return Integer.parseInt(seg) <= 255;
     }
 }
-
-/*
- * Time Complexity: O(1)
- *   Nested loops try at most 3^3 length combinations; s.length() is at most 12.
- * Space Complexity: O(1) extra, excluding the output list
- */

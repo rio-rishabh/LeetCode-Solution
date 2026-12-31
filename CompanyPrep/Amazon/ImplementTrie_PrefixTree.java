@@ -57,8 +57,3 @@ public class ImplementTrie_PrefixTree {
         System.out.println(trie.search("app"));
     }
 }
-
-/*
- * Time Complexity: O(L) per insert/search/startsWith, L = word/prefix length
- * Space Complexity: O(total characters inserted)
- */
