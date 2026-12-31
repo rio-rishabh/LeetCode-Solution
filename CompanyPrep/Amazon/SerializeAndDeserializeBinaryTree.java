@@ -66,3 +66,8 @@ public class SerializeAndDeserializeBinaryTree {
         return root;
     }
 }
+
+/*
+ * Time Complexity: O(n)
+ * Space Complexity: O(n)
+ */

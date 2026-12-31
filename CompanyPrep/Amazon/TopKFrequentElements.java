@@ -25,6 +25,12 @@ public class TopKFrequentElements {
     }
 }
 
+/*
+ * Time Complexity: O(n log n)
+ *   Count frequencies in O(n), then heapify/poll unique values in O(m log m), m <= n.
+ * Space Complexity: O(n)
+ */
+
 
 
 

@@ -33,3 +33,8 @@ public class NumberOfIslands {
         sink(grid, row, col - 1);
     }
 }
+
+/*
+ * Time Complexity: O(m * n)
+ * Space Complexity: O(m * n) recursion stack in the worst case
+ */

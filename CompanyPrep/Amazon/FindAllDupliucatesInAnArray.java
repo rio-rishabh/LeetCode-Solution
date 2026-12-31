@@ -44,3 +44,8 @@ public class FindAllDupliucatesInAnArray {
         return dup;
     }
 }
+
+/*
+ * Time Complexity: O(n)
+ * Space Complexity: O(1) extra, excluding the output list
+ */
